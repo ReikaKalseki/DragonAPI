@@ -9,17 +9,18 @@
  ******************************************************************************/
 package Reika.DragonAPI.Instantiable.Event;
 
-import net.minecraft.block.Block;
-import net.minecraft.world.ChunkCoordIntPair;
-import net.minecraft.world.chunk.Chunk;
-import net.minecraftforge.common.MinecraftForge;
+import java.util.Arrays;
 
-import Reika.DragonAPI.Instantiable.Event.Base.WorldPositionEvent;
-import Reika.DragonAPI.Libraries.World.ReikaWorldHelper;
+import net.minecraft.block.Block;
+import net.minecraft.world.chunk.Chunk;
+
+import Reika.DragonAPI.Interfaces.Callbacks.EventWatchers;
+import Reika.DragonAPI.Interfaces.Callbacks.EventWatchers.EventWatcher;
+import Reika.DragonAPI.Libraries.Java.ReikaArrayHelper;
 
 /** Fired both before, and when a setBlock propagates and succeeds inside a chunk. This is fired both client and server side.
  * This is called hundreds of thousands of times all over the codebase, dozens of times a tick, so you need to be efficient. */
-public abstract class SetBlockEvent extends WorldPositionEvent {
+public abstract class SetBlockEvent {
 
 	/** You can toggle this off briefly to bypass the events if you are doing a lot of block sets (eg large scale worldgen) and you do not care
 	 * about other interceptions failing. ENSURE IT IS BACK ON AFTERWARDS. */
@@ -29,59 +30,64 @@ public abstract class SetBlockEvent extends WorldPositionEvent {
 	 * about other interceptions failing. ENSURE IT IS BACK ON AFTERWARDS. */
 	public static boolean eventEnabledPost = true;
 
-	/** Is this being called as part of a chunk generation. Usually indicates irrelevance to stuff like trackers. Also usually indicates
-	 * being called thousands of times in rapid succession. As a result, you MUST be efficient in handling these ones. */
-	public final boolean isWorldgen;
-	private final Chunk chunk;
+	private static BlockSetWatcherPre[] listenersPre = null;
+	private static BlockSetWatcherPost[] listenersPost = null;
 
-	public final ChunkCoordIntPair chunkLocation;
-
-	public SetBlockEvent(Chunk ch, int x, int y, int z) {
-		super(ch.worldObj, ch.xPosition*16+x, y, ch.zPosition*16+z);
-		chunk = ch;
-		chunkLocation = new ChunkCoordIntPair(ch.xPosition, ch.zPosition);
-		isWorldgen = !ReikaWorldHelper.isChunkPastCompletelyFinishedGenerating(world, ch.xPosition, ch.zPosition);
+	public static void addListener(BlockSetWatcher l) {
+		if (l instanceof BlockSetWatcherPre) {
+			listenersPre = ReikaArrayHelper.addToFastArray(listenersPre, (BlockSetWatcherPre)l, BlockSetWatcherPre.class);
+			Arrays.sort(listenersPre, EventWatchers.comparator);
+		}
+		if (l instanceof BlockSetWatcherPost) {
+			listenersPost = ReikaArrayHelper.addToFastArray(listenersPost, (BlockSetWatcherPost)l, BlockSetWatcherPost.class);
+			Arrays.sort(listenersPost, EventWatchers.comparator);
+		}
 	}
 
-	public static class Pre extends SetBlockEvent {
-
-		public final Block currentBlock;
-		public final Block newBlock;
-		public final int currentMeta;
-		public final int newMeta;
-
-		public Pre(Chunk ch, int x, int y, int z, Block b, int meta) {
-			super(ch, x, y, z);
-
-			currentBlock = ch.getBlock(x, y, z); //USE CHUNK, NOT WORLD
-			currentMeta = ch.getBlockMetadata(x, y, z);
-
-			newBlock = b != null ? b : currentBlock; //is a call to setMeta
-			newMeta = meta;
+	public static void firePre(Chunk ch, int x, int y, int z, Block b, int meta) {
+		if (eventEnabledPre && listenersPre != null) {
+			int wx = ch.xPosition*16+x;
+			int wz = ch.zPosition*16+z;
+			for (BlockSetWatcherPre l : listenersPre) {
+				l.preBlockSet(ch, wx, y, wz, ch.getBlock(x, y, z), b, ch.getBlockMetadata(x, y, z), meta);
+			}
 		}
+	}
 
-		public static void fire(Chunk ch, int x, int y, int z, Block b, int meta) {
-			if (eventEnabledPre)
-				MinecraftForge.EVENT_BUS.post(new Pre(ch, x, y, z, b, meta));
-		}
+	public static void firePreMeta(Chunk ch, int x, int y, int z, int meta) {
+		if (eventEnabledPre && listenersPre != null)
+			firePre(ch, x, y, z, ch.getBlock(x, y, z), meta);
+	}
 
-		public static void fire_meta(Chunk ch, int x, int y, int z, int meta) {
-			if (eventEnabledPre)
-				MinecraftForge.EVENT_BUS.post(new Pre(ch, x, y, z, null, meta));
+	public static void firePost(Chunk ch, int x, int y, int z) {
+		if (eventEnabledPost && listenersPost != null) {
+			Block b = ch.getBlock(x, y, z);
+			int meta = ch.getBlockMetadata(x, y, z);
+			int wx = ch.xPosition*16+x;
+			int wz = ch.zPosition*16+z;
+			for (BlockSetWatcherPost l : listenersPost) {
+				if (l.postBlockSet(ch, wx, y, wz, b, meta)) {
+					b = ch.getBlock(x, y, z);
+					meta = ch.getBlockMetadata(x, y, z);
+				}
+			}
 		}
+	}
+
+	public static interface BlockSetWatcher extends EventWatcher {
 
 	}
 
-	public static class Post extends SetBlockEvent {
+	public static interface BlockSetWatcherPre extends BlockSetWatcher {
 
-		public Post(Chunk ch, int x, int y, int z) {
-			super(ch, x, y, z);
-		}
+		void preBlockSet(Chunk ch, int x, int y, int z, Block bOld, Block bNew, int oldmeta, int newmeta);
 
-		public static void fire(Chunk ch, int x, int y, int z) {
-			if (eventEnabledPost)
-				MinecraftForge.EVENT_BUS.post(new Post(ch, x, y, z));
-		}
+	}
+
+	public static interface BlockSetWatcherPost extends BlockSetWatcher {
+
+		/** Return true if you changed the block or metadata */
+		boolean postBlockSet(Chunk ch, int x, int y, int z, Block b, int meta);
 
 	}
 

@@ -13,6 +13,7 @@ import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import java.awt.image.RasterFormatException;
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -64,28 +65,44 @@ public final class ReikaImageLoader {
 	 * Args: Root class, filepath */
 	public static BufferedImage readImage(Class root, String name, ImageEditor editor) {
 		DragonAPICore.log("Pipelining texture from "+root.getCanonicalName()+" to "+name);
-
 		try(InputStream inputfile = root.getResourceAsStream(name)) {
-			if (inputfile == null) {
-				DragonAPICore.logError("Image filepath at "+name+" not found. Loading \"MissingTexture\".");
-				return missingtex;
-			}
-			BufferedImage bufferedimage = null;
-			BufferedImage img = ImageIO.read(inputfile);
-			if (editor != null) {
-				for (int x = 0; x < img.getWidth(); x++) {
-					for (int y = 0; y < img.getHeight(); y++) {
-						img.setRGB(x, y, editor.getRGB(img.getRGB(x, y)));
-					}
-				}
-			}
-			return img;
+			return readImage(inputfile, name, editor);
 		}
 		catch (IOException e) {
 			DragonAPICore.logError("Default image filepath at "+name+" not found.");
 			e.printStackTrace();
 			return missingtex;
 		}
+	}
+
+	/** Returns a BufferedImage read off the provided filepath.
+	 * Args: File */
+	public static BufferedImage readImage(File f, ImageEditor editor) {
+		DragonAPICore.log("Pipelining texture from "+f.getAbsolutePath());
+		try(FileInputStream inputfile = new FileInputStream(f)) {
+			return readImage(inputfile, f.getAbsolutePath(), editor);
+		}
+		catch (IOException e) {
+			DragonAPICore.logError("Default image filepath at "+f.getAbsolutePath()+" not found.");
+			e.printStackTrace();
+			return missingtex;
+		}
+	}
+
+	public static BufferedImage readImage(InputStream inputfile, String name, ImageEditor editor) throws IOException {
+		if (inputfile == null) {
+			DragonAPICore.logError("Image filepath at "+name+" not found. Loading \"MissingTexture\".");
+			return missingtex;
+		}
+		BufferedImage img = ImageIO.read(inputfile);
+		if (editor != null) {
+			for (int x = 0; x < img.getWidth(); x++) {
+				for (int y = 0; y < img.getHeight(); y++) {
+					img.setRGB(x, y, editor.getRGB(img.getRGB(x, y)));
+				}
+			}
+		}
+		return img;
 	}
 
 	public static BufferedImage getImageFromResourcePack(String path, IResourcePack res, ImageEditor editor) {

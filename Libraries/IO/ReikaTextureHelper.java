@@ -204,8 +204,13 @@ public class ReikaTextureHelper {
 
 	private static Integer bindClassReferencedTexture(Class root, String tex, ImageEditor editor) {
 		BufferedImage img = ReikaImageLoader.readImage(root, tex, editor);
+		return bindBufferedImageTexture(img);
+	}
+
+	public static Integer bindBufferedImageTexture(BufferedImage img) {
 		if (img == null) {
-			DragonAPICore.logError("No image found for "+tex+"!");
+			DragonAPICore.logError("Null buffered texture supplied!");
+			Thread.dumpStack();
 			return new Integer(binder.allocateAndSetupTexture(ReikaImageLoader.getMissingTex()));
 		}
 		else {

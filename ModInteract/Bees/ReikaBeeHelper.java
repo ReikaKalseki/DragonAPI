@@ -211,15 +211,15 @@ public class ReikaBeeHelper {
 		if (ModList.GENDUSTRY.isLoaded()) {
 			try {
 				geneSample = Class.forName("net.bdew.gendustry.forestry.GeneSampleInfo");
-				geneSampleCtr = geneSample.getDeclaredConstructor(ISpeciesRoot.class, int.class, IAllele.class);
+				geneSampleCtr = getGeneSampleClass().getDeclaredConstructor(ISpeciesRoot.class, int.class, IAllele.class);
 				geneSampleCtr.setAccessible(true);
 
 				geneTemplate = Class.forName("net.bdew.gendustry.items.GeneTemplate$");
-				addSample = geneTemplate.getDeclaredMethod("addSample", ItemStack.class, geneSample);
+				addSample = geneTemplate.getDeclaredMethod("addSample", ItemStack.class, getGeneSampleClass());
 				addSample.setAccessible(true);
 
 				geneSampleItem = Class.forName("net.bdew.gendustry.items.GeneSample$");
-				geneSampleGetItem = geneSampleItem.getDeclaredMethod("newStack", geneSample);
+				geneSampleGetItem = geneSampleItem.getDeclaredMethod("newStack", getGeneSampleClass());
 				geneSampleGetItem.setAccessible(true);
 			}
 			catch (Exception e) {
@@ -960,9 +960,13 @@ public class ReikaBeeHelper {
 	}
 
 	public static ItemStack getGeneSample(IChromosomeType ic, IAllele ie) {
+		return getGeneSample(ic.getSpeciesRoot(), ic.ordinal(), ie);
+	}
+
+	public static ItemStack getGeneSample(ISpeciesRoot species, int geneIndex, IAllele ie) {
 		ItemStack item = ReikaItemHelper.lookupItem("gendustry:GeneSample");
 		try {
-			Object sample = geneSampleCtr.newInstance(ic.getSpeciesRoot(), ic.ordinal(), ie);
+			Object sample = createGeneSample(species, geneIndex, ie);
 			ItemStack ret = (ItemStack)geneSampleGetItem.invoke(item.getItem(), sample);
 			return ret;
 		}
@@ -970,6 +974,10 @@ public class ReikaBeeHelper {
 			e.printStackTrace();
 			return null;
 		}
+	}
+
+	public static Object createGeneSample(ISpeciesRoot species, int geneIndex, IAllele ie) throws Exception {
+		return geneSampleCtr.newInstance(species, geneIndex, ie);
 	}
 
 	public static Item getGendustrySampleItem() {
@@ -1219,6 +1227,31 @@ public class ReikaBeeHelper {
 		}
 		catch (Exception e) {
 			e.printStackTrace();
+		}
+	}
+
+	public static Class getGeneSampleClass() {
+		return geneSample;
+	}
+
+	public static class GeneData {
+
+		public final ISpeciesRoot speciesRoot;
+		public final int chromosomeIndex;
+		public final IAllele gene;
+
+		public GeneData(ISpeciesRoot root, int chromIdx, IAllele gene) {
+			speciesRoot = root;
+			chromosomeIndex = chromIdx;
+			this.gene = gene;
+		}
+
+		public GeneData(IChromosomeType index, IAllele gene) {
+			this(index.getSpeciesRoot(), index.ordinal(), gene);
+		}
+
+		public ItemStack getGeneSample() {
+			return ModList.GENDUSTRY.isLoaded() ? ReikaBeeHelper.getGeneSample(speciesRoot, chromosomeIndex, gene) : null;
 		}
 	}
 }

@@ -28,7 +28,6 @@ import Reika.DragonAPI.DragonAPICore;
 import Reika.DragonAPI.Instantiable.Event.BlockTickEvent;
 import Reika.DragonAPI.Instantiable.Event.EntityAboutToRayTraceEvent;
 import Reika.DragonAPI.Instantiable.Event.ItemUpdateEvent;
-import Reika.DragonAPI.Instantiable.Event.SetBlockEvent;
 
 import cpw.mods.fml.common.eventhandler.Event;
 import cpw.mods.fml.common.eventhandler.IEventListener;
@@ -54,7 +53,6 @@ public class EventProfiler {
 		addShortcut(RenderWorldEvent.class);
 
 		//DRAGONAPI
-		addShortcut(SetBlockEvent.class);
 		addShortcut(BlockTickEvent.class);
 		addShortcut(EntityAboutToRayTraceEvent.class);
 		//addShortcut(TileUpdateEvent.class);

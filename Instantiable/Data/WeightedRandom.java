@@ -11,6 +11,7 @@ package Reika.DragonAPI.Instantiable.Data;
 
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.Map;
 import java.util.NavigableMap;
 import java.util.Random;
 import java.util.Set;
@@ -41,10 +42,10 @@ public class WeightedRandom<V> {
 		if (weight < 0)
 			throw new MisuseException("You cannot have an entry with a negative weight!");
 		data.put(obj, weight);
-		this.weightSum += weight;
-		this.maxWeight = Math.max(this.maxWeight, weight);
-		this.isDynamic |= obj instanceof DynamicWeight;
-		return this.weightSum;
+		weightSum += weight;
+		maxWeight = Math.max(maxWeight, weight);
+		isDynamic |= obj instanceof DynamicWeight;
+		return weightSum;
 	}
 
 	public double addDynamicEntry(DynamicWeight wt) {
@@ -53,13 +54,13 @@ public class WeightedRandom<V> {
 
 	public double remove(V val) {
 		double ret = data.remove(val);
-		this.weightSum -= ret;
+		weightSum -= ret;
 		return ret;
 	}
 
 	public V getRandomEntry() {
-		if (this.weighted != null) {
-			return this.weighted.roll(this);
+		if (weighted != null) {
+			return weighted.roll(this);
 		}
 		double d = rand.nextDouble()*this.getTotalWeight();
 		double p = 0;
@@ -93,27 +94,27 @@ public class WeightedRandom<V> {
 	}
 
 	public double getMaxWeight() {
-		if (this.isDynamic) {
+		if (isDynamic) {
 			double max = 0;
-			for (V obj : this.data.keySet()) {
+			for (V obj : data.keySet()) {
 				double wt = this.getWeight(obj);
 				max = Math.max(max, wt);
 			}
 			return max;
 		}
-		return this.maxWeight;
+		return maxWeight;
 	}
 
 	public double getTotalWeight() {
-		if (this.isDynamic) {
+		if (isDynamic) {
 			double sum = 0;
-			for (V obj : this.data.keySet()) {
+			for (V obj : data.keySet()) {
 				double wt = this.getWeight(obj);
 				sum += wt;
 			}
 			return sum;
 		}
-		return this.weightSum;
+		return weightSum;
 	}
 
 	public boolean isEmpty() {
@@ -140,9 +141,9 @@ public class WeightedRandom<V> {
 	}
 
 	public void clear() {
-		this.data.clear();
-		this.maxWeight = 0;
-		this.weightSum = 0;
+		data.clear();
+		maxWeight = 0;
+		weightSum = 0;
 	}
 
 	public static class InvertedWeightedRandom<V> {
@@ -158,7 +159,7 @@ public class WeightedRandom<V> {
 		}
 
 		public V getRandomEntry() {
-			double value = rand.nextDouble()*this.weightSum;
+			double value = rand.nextDouble()*weightSum;
 			//ReikaJavaLibrary.pConsole(value+" of "+this.data.toString());
 			return data.ceilingEntry(value).getValue();
 		}
@@ -255,8 +256,8 @@ public class WeightedRandom<V> {
 	public void writeToNBT(String s, NBTTagCompound tag, ObjectToNBTSerializer<V> serializer) {
 		NBTTagCompound nbt = new NBTTagCompound();
 		NBTTagList li = new NBTTagList();
-		for (V key : this.data.keySet()) {
-			Double wt = this.data.get(key);
+		for (V key : data.keySet()) {
+			Double wt = data.get(key);
 			NBTTagCompound e = new NBTTagCompound();
 			e.setTag("key", serializer.save(key));
 			e.setDouble("weight", wt);
@@ -280,13 +281,13 @@ public class WeightedRandom<V> {
 			double wt = e.getDouble("weight");
 			this.data.put(key, wt);
 		}
-		this.weightSum = data.getDouble("total");
-		this.maxWeight = data.getDouble("max");
-		this.isDynamic = data.getBoolean("dynamic");
+		weightSum = data.getDouble("total");
+		maxWeight = data.getDouble("max");
+		isDynamic = data.getBoolean("dynamic");
 	}
 
 	public void setHistorical() {
-		weighted = new StatisticalRandom(this.data.keySet());
+		weighted = new StatisticalRandom(data.keySet());
 	}
 
 	public double getProbability(V val) {
@@ -295,6 +296,14 @@ public class WeightedRandom<V> {
 
 	public double getNormalizedWeight(V val) {
 		return this.getWeight(val)/this.getMaxWeight();
+	}
+
+	public Map<V, Double> getWeights() {
+		Map<V, Double> ret = new HashMap();
+		for (V key : data.keySet()) {
+			ret.put(key, this.getProbability(key));
+		}
+		return ret;
 	}
 
 }

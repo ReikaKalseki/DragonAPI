@@ -57,6 +57,7 @@ import Reika.DragonAPI.Instantiable.Data.BlockStruct.BlockArray;
 import Reika.DragonAPI.Instantiable.Data.Immutable.Coordinate;
 import Reika.DragonAPI.Instantiable.Data.Maps.PlayerMap;
 import Reika.DragonAPI.Instantiable.Event.GetPlayerLookEvent;
+import Reika.DragonAPI.Instantiable.Event.PlayerCollectItemEvent;
 import Reika.DragonAPI.Instantiable.Event.PlayerHasItemEvent;
 import Reika.DragonAPI.Instantiable.Event.RemovePlayerItemEvent;
 import Reika.DragonAPI.Instantiable.IO.PacketTarget;
@@ -441,10 +442,13 @@ public final class ReikaPlayerAPI extends DragonAPICore {
 	}
 
 	public static void addOrDropItem(ItemStack is, EntityPlayer ep) {
-		if (ReikaInventoryHelper.addToIInv(is, ep.inventory))
+		if (ReikaInventoryHelper.addToIInv(is, ep.inventory)) {
 			ep.onItemPickup(new EntityItem(ep.worldObj, ep.posX, ep.posY, ep.posZ, is), is.stackSize);
-		else
+			MinecraftForge.EVENT_BUS.post(new PlayerCollectItemEvent(is, ep));
+		}
+		else {
 			ReikaItemHelper.dropItem(ep, is);
+		}
 	}
 
 	public static boolean findAndDecrItem(EntityPlayer ep, Block b, int meta) {

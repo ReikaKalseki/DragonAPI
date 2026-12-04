@@ -47,7 +47,7 @@ public class ReikaShader implements ShaderHook, TickHandler {
 	}
 
 	public void register() {
-		stencilShader = ShaderRegistry.createShader(DragonAPIInit.instance, "reika_stencil", DragonAPICore.class, "Resources/", ShaderDomain.ENTITY).setEnabled(false);
+		stencilShader = ShaderRegistry.createShader(DragonAPIInit.instance, "reika_stencil", DragonAPICore.class, "Resources/", ShaderDomain.MANUAL).setEnabled(false);
 		effectShader = ShaderRegistry.createShader(DragonAPIInit.instance, "reika_effect", DragonAPICore.class, "Resources/", ShaderDomain.GLOBALNOGUI).setEnabled(false);
 		TickRegistry.instance.registerTickHandler(this);
 		stencil = new ScratchFramebuffer(Minecraft.getMinecraft().displayWidth, Minecraft.getMinecraft().displayHeight, true);

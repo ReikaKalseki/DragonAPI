@@ -1,8 +1,8 @@
 /*******************************************************************************
  * @author Reika Kalseki
- * 
+ *
  * Copyright 2017
- * 
+ *
  * All rights reserved.
  * Distribution of the software in any form is only allowed with
  * explicit, prior permission from the owner.
@@ -53,7 +53,7 @@ public class SetBlock extends Patcher {
 					m.instructions.insertBefore(loc, new VarInsnNode(Opcodes.ILOAD, 1));
 					m.instructions.insertBefore(loc, new VarInsnNode(Opcodes.ILOAD, 2));
 					m.instructions.insertBefore(loc, new VarInsnNode(Opcodes.ILOAD, 3));
-					m.instructions.insertBefore(loc, new MethodInsnNode(Opcodes.INVOKESTATIC, "Reika/DragonAPI/Instantiable/Event/SetBlockEvent$Post", "fire", "(Lnet/minecraft/world/chunk/Chunk;III)V", false));
+					m.instructions.insertBefore(loc, new MethodInsnNode(Opcodes.INVOKESTATIC, "Reika/DragonAPI/Instantiable/Event/SetBlockEvent", "firePost", "(Lnet/minecraft/world/chunk/Chunk;III)V", false));
 					break;
 				}
 			}
@@ -66,7 +66,7 @@ public class SetBlock extends Patcher {
 		li.add(new VarInsnNode(Opcodes.ILOAD, 3));
 		li.add(new VarInsnNode(Opcodes.ALOAD, 4));
 		li.add(new VarInsnNode(Opcodes.ILOAD, 5));
-		li.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "Reika/DragonAPI/Instantiable/Event/SetBlockEvent$Pre", "fire", "(Lnet/minecraft/world/chunk/Chunk;IIILnet/minecraft/block/Block;I)V", false));
+		li.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "Reika/DragonAPI/Instantiable/Event/SetBlockEvent", "firePre", "(Lnet/minecraft/world/chunk/Chunk;IIILnet/minecraft/block/Block;I)V", false));
 
 		m.instructions.insert(li);
 
@@ -92,7 +92,7 @@ public class SetBlock extends Patcher {
 					m.instructions.insertBefore(loc, new VarInsnNode(Opcodes.ILOAD, 1));
 					m.instructions.insertBefore(loc, new VarInsnNode(Opcodes.ILOAD, 2));
 					m.instructions.insertBefore(loc, new VarInsnNode(Opcodes.ILOAD, 3));
-					m.instructions.insertBefore(loc, new MethodInsnNode(Opcodes.INVOKESTATIC, "Reika/DragonAPI/Instantiable/Event/SetBlockEvent$Post", "fire", "(Lnet/minecraft/world/chunk/Chunk;III)V", false));
+					m.instructions.insertBefore(loc, new MethodInsnNode(Opcodes.INVOKESTATIC, "Reika/DragonAPI/Instantiable/Event/SetBlockEvent", "firePost", "(Lnet/minecraft/world/chunk/Chunk;III)V", false));
 					break;
 				}
 			}
@@ -104,7 +104,7 @@ public class SetBlock extends Patcher {
 		li.add(new VarInsnNode(Opcodes.ILOAD, 2));
 		li.add(new VarInsnNode(Opcodes.ILOAD, 3));
 		li.add(new VarInsnNode(Opcodes.ILOAD, 4));
-		li.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "Reika/DragonAPI/Instantiable/Event/SetBlockEvent$Pre", "fire_meta", "(Lnet/minecraft/world/chunk/Chunk;IIII)V", false));
+		li.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "Reika/DragonAPI/Instantiable/Event/SetBlockEvent", "firePreMeta", "(Lnet/minecraft/world/chunk/Chunk;IIII)V", false));
 
 		m.instructions.insert(li);
 	}

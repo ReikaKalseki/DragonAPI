@@ -134,6 +134,7 @@ public enum ModList implements ModEntry, Dependency {
 	AETHER("aether", "net.aetherteam.aether.blocks.AetherBlocks", "net.aetherteam.aether.items.AetherItems"),
 	CLIMATECONTROL("climatecontrol"),
 	STORAGEDRAWERS("StorageDrawers"),
+	STREAMS("streams"),
 	;
 
 	private final boolean condition;

@@ -23,25 +23,32 @@ import cpw.mods.fml.relauncher.SideOnly;
 
 public abstract class TileEntityRenderEvent {
 
-	private static TileRenderWatcher[] listeners = null;
+	private static TileRenderWatcherPre[] listenersPre = null;
+	private static TileRenderWatcherPost[] listenersPost = null;
 
 	public static void addListener(TileRenderWatcher l) {
-		listeners = ReikaArrayHelper.addToFastArray(listeners, l, TileRenderWatcher.class);
-		Arrays.sort(listeners, EventWatchers.comparator);
+		if (l instanceof TileRenderWatcherPre) {
+			listenersPre = ReikaArrayHelper.addToFastArray(listenersPre, (TileRenderWatcherPre)l, TileRenderWatcherPre.class);
+			Arrays.sort(listenersPre, EventWatchers.comparator);
+		}
+		if (l instanceof TileRenderWatcherPost) {
+			listenersPost = ReikaArrayHelper.addToFastArray(listenersPost, (TileRenderWatcherPost)l, TileRenderWatcherPost.class);
+			Arrays.sort(listenersPost, EventWatchers.comparator);
+		}
 	}
 
 	@SideOnly(Side.CLIENT)
 	public static void fire(TileEntitySpecialRenderer tesr, TileEntity te, double par2, double par4, double par6, float par8) {
-		if (listeners != null) {
-			for (TileRenderWatcher l : listeners) {
+		if (listenersPre != null) {
+			for (TileRenderWatcherPre l : listenersPre) {
 				if (l.preTileRender(tesr, te, par2, par4, par6, par8)) {
 					return;
 				}
 			}
 		}
 		tesr.renderTileEntityAt(te, par2, par4, par6, par8);
-		if (listeners != null) {
-			for (TileRenderWatcher l : listeners) {
+		if (listenersPost != null) {
+			for (TileRenderWatcherPost l : listenersPost) {
 				l.postTileRender(tesr, te, par2, par4, par6, par8);
 			}
 		}
@@ -49,9 +56,18 @@ public abstract class TileEntityRenderEvent {
 
 	public static interface TileRenderWatcher extends EventWatcher {
 
+	}
+
+	public static interface TileRenderWatcherPre extends TileRenderWatcher {
+
 		/** Return true to act like an event cancel */
 		@SideOnly(Side.CLIENT)
 		boolean preTileRender(TileEntitySpecialRenderer tesr, TileEntity te, double par2, double par4, double par6, float par8);
+
+	}
+
+	public static interface TileRenderWatcherPost extends TileRenderWatcher {
+
 		@SideOnly(Side.CLIENT)
 		void postTileRender(TileEntitySpecialRenderer tesr, TileEntity te, double par2, double par4, double par6, float par8);
 

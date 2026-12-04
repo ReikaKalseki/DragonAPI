@@ -21,6 +21,7 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.biome.BiomeGenBase;
+import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.IChunkProvider;
 import net.minecraft.world.gen.ChunkProviderServer;
 import net.minecraftforge.common.MinecraftForge;
@@ -31,7 +32,7 @@ import Reika.DragonAPI.Instantiable.Event.ChunkGenerationEvent;
 import Reika.DragonAPI.Instantiable.Event.ChunkPopulationEvent;
 import Reika.DragonAPI.Instantiable.Event.ChunkRequestEvent;
 import Reika.DragonAPI.Instantiable.Event.ChunkRequestEvent.ChunkRequestWatcher;
-import Reika.DragonAPI.Instantiable.Event.SetBlockEvent;
+import Reika.DragonAPI.Instantiable.Event.SetBlockEvent.BlockSetWatcherPre;
 import Reika.DragonAPI.Instantiable.Event.Client.SinglePlayerLogoutEvent;
 import Reika.DragonAPI.ModInteract.DeepInteract.PlanetDimensionHandler;
 
@@ -40,7 +41,7 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.registry.GameRegistry;
 
 
-public class WorldGenInterceptionRegistry implements ChunkRequestWatcher {
+public class WorldGenInterceptionRegistry implements ChunkRequestWatcher, BlockSetWatcherPre {
 
 	public static final WorldGenInterceptionRegistry instance = new WorldGenInterceptionRegistry();
 
@@ -115,8 +116,8 @@ public class WorldGenInterceptionRegistry implements ChunkRequestWatcher {
 		//DragonAPICore.log("Running base gen for "+evt.getChunk().getChunkCoordIntPair());
 	}
 
-	@SubscribeEvent
-	public void onSetBlock(SetBlockEvent.Pre evt) {
+	@Override
+	public void preBlockSet(Chunk ch, int x, int y, int z, Block bOld, Block bNew, int oldmeta, int newmeta) {
 		if (watchers.isEmpty())
 			return;
 		if (runningChunkDecoration <= 0)
@@ -124,13 +125,13 @@ public class WorldGenInterceptionRegistry implements ChunkRequestWatcher {
 		if (dispatchingChanges) {
 			return;
 		}
-		if (PlanetDimensionHandler.isGalacticWorld(evt.world)) //it is his world anyways, and this just breaks there
+		if (PlanetDimensionHandler.isGalacticWorld(ch.worldObj)) //it is his world anyways, and this just breaks there
 			return;
 		for (InterceptionException e : exceptions)
-			if (e.doesExceptionApply(evt.world, evt.xCoord, evt.yCoord, evt.zCoord, evt.newBlock, evt.newMeta))
+			if (e.doesExceptionApply(ch.worldObj, x, y, z, bNew, newmeta))
 				return;
-		Coordinate c = new Coordinate(evt.xCoord, evt.yCoord, evt.zCoord);
-		data.put(c, new BlockSetData(c, evt.currentBlock, evt.currentMeta, evt.newBlock, evt.newMeta));
+		Coordinate c = new Coordinate(x, y, z);
+		data.put(c, new BlockSetData(c, bOld, oldmeta, bNew, newmeta));
 	}
 
 	public void postPopulation(World world, int cx, int cz) {

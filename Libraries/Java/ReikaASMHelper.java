@@ -33,6 +33,7 @@ import org.apache.logging.log4j.Logger;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
@@ -1473,6 +1474,24 @@ public class ReikaASMHelper {
 			ret.add(li.get(i));
 		}
 		return ret;
+	}
+
+	public static int getNextFreeLocalIndex(MethodNode m) {
+		int max = (Type.getArgumentsAndReturnSizes(m.desc) >> 2);
+		if ((m.access & Modifier.STATIC) != 0)
+			max -= 1; //no "this"
+
+		for (int i = 0; i < m.instructions.size(); i++) {
+			AbstractInsnNode ain = m.instructions.get(i);
+			if (ain instanceof VarInsnNode) {
+				int code = ain.getOpcode();
+				int size = (code == Opcodes.LLOAD || code == Opcodes.LSTORE || code == Opcodes.DLOAD || code == Opcodes.DSTORE) ? 2 : 1;
+				max = Math.max(max, ((VarInsnNode)ain).var+size);
+			}
+			else if (ain instanceof IincInsnNode)
+				max = Math.max(max, ((IincInsnNode)ain).var+1);
+		}
+		return Math.max(m.maxLocals, max);
 	}
 
 	public static int getOpcodeByName(String s) {

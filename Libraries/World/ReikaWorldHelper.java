@@ -191,7 +191,7 @@ public final class ReikaWorldHelper extends DragonAPICore {
 	private static Simplex3DGenerator getOrCreateTemperatureNoise(World world) {
 		ImmutablePair<Integer, Long> pair = new ImmutablePair(world.provider.dimensionId, world.getSeed());
 		Simplex3DGenerator gen = tempNoise.get(pair);
-		if (gen == null | true) {
+		if (gen == null) {
 			gen = new Simplex3DGenerator(world.getSeed());
 			gen.setFrequency(1/20D);
 			//gen.addOctave(3.7, 0.17, 117.6);
@@ -2346,6 +2346,10 @@ public final class ReikaWorldHelper extends DragonAPICore {
 			return c.isTerrainPopulated;// && c.isLightPopulated;
 		}
 		return false;
+	}
+
+	public static boolean isChunkPastCompletelyFinishedGenerating(Chunk c) {
+		return isChunkPastCompletelyFinishedGenerating(c.worldObj, c.xPosition, c.zPosition);
 	}
 
 	public static List<IWorldGenerator> getModdedGenerators() {

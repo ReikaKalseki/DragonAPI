@@ -29,7 +29,7 @@ public class LightVisualBrightness extends BlockRenderBrightness {
 		 */
 		MethodInsnNode min = (MethodInsnNode)ReikaASMHelper.getLastOpcode(m.instructions, Opcodes.INVOKEVIRTUAL);
 		min.owner = "Reika/DragonAPI/Instantiable/Event/Client/LightVisualBrightnessEvent";
-		min.name = "fire";
+		min.name = "fireLighting";
 		min.desc = "(Lnet/minecraft/world/World;III)F";
 		min.itf = false;
 		min.setOpcode(Opcodes.INVOKESTATIC);

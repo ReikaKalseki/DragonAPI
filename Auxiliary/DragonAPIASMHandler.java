@@ -43,6 +43,7 @@ public class DragonAPIASMHandler implements IFMLLoadingPlugin {
 		Launch.classLoader.addTransformerExclusion("Reika.RotaryCraft.Auxiliary.RotaryASMHandler");
 		Launch.classLoader.addTransformerExclusion("Reika.RotaryCraft.Auxiliary.RotaryIntegrationManager");
 		Launch.classLoader.addTransformerExclusion("Reika.TreeClimbing.TreeClimbingASMHandler");
+		Launch.classLoader.addTransformerExclusion("Reika.DragonRealmCore.ASM");
 
 		Launch.classLoader.addTransformerExclusion("Reika.DragonAPI.Libraries.Java.ReikaASMHelper");
 		Launch.classLoader.addTransformerExclusion("Reika.DragonAPI.Libraries.Java.ReikaJVMParser");

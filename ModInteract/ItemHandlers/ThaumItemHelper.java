@@ -66,6 +66,7 @@ public class ThaumItemHelper {
 		RESEARCH("ItemResearchNotes"),
 		WAND("WandCasting"),
 		THAUMOMETER("ItemThaumometer"),
+		PEARL("ItemEldritchObject", 3),
 		;
 
 		public final int metadata;

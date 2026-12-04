@@ -1,71 +1,70 @@
 package Reika.DragonAPI.Instantiable.Event.Client;
 
+import java.util.Arrays;
+
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
-import net.minecraftforge.common.MinecraftForge;
 
-import Reika.DragonAPI.Instantiable.Event.Base.PositionEventBase;
-import Reika.DragonAPI.Instantiable.Event.Base.WorldPositionEvent;
+import Reika.DragonAPI.Interfaces.Callbacks.EventWatchers;
+import Reika.DragonAPI.Interfaces.Callbacks.EventWatchers.EventWatcher;
+import Reika.DragonAPI.Libraries.Java.ReikaArrayHelper;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
 @SideOnly(Side.CLIENT)
-public class LightVisualBrightnessEvent extends WorldPositionEvent {
+public class LightVisualBrightnessEvent {
 
-	public final int lightLevel;
-	public final float originalValue;
-	public float brightness;
+	private static LightBrightnessWatcher[] listenersLighting = null;
+	private static BlockVisualBrightnessWatcher[] listenersBrightness = null;
 
-	public LightVisualBrightnessEvent(World world, int x, int y, int z, int light) {
-		super(world, x, y, z);
-		originalValue = this.getBrightnessFor(light);
-		brightness = originalValue;
-		lightLevel = light;
+	public static void addListener(BlockLightingWatcher l) {
+		if (l instanceof LightBrightnessWatcher) {
+			listenersLighting = ReikaArrayHelper.addToFastArray(listenersLighting, (LightBrightnessWatcher)l, LightBrightnessWatcher.class);
+			Arrays.sort(listenersLighting, EventWatchers.comparator);
+		}
+		if (l instanceof BlockVisualBrightnessWatcher) {
+			listenersBrightness = ReikaArrayHelper.addToFastArray(listenersBrightness, (BlockVisualBrightnessWatcher)l, BlockVisualBrightnessWatcher.class);
+			Arrays.sort(listenersBrightness, EventWatchers.comparator);
+		}
 	}
 
-	public float getBrightnessFor(int light) {
-		return world.provider.lightBrightnessTable[light];
-	}
-
-	/*
-	public static float fire(float orig, World world, int x, int y, int z) {
-		LightVisualBrightnessEvent evt = new LightVisualBrightnessEvent(world, x, y, z, orig);
-		return evt.brightness;
-	}
-	 */
-
-	public static float fire(World world, int x, int y, int z) {
+	public static float fireLighting(World world, int x, int y, int z) {
 		int light = world.getBlockLightValue(x, y, z);
-		LightVisualBrightnessEvent evt = new LightVisualBrightnessEvent(world, x, y, z, light);
-		MinecraftForge.EVENT_BUS.post(evt);
-		return evt.brightness;
+		float originalBrightness = world.provider.lightBrightnessTable[light];
+		float f = originalBrightness;
+		if (listenersLighting != null) {
+			for (LightBrightnessWatcher l : listenersLighting) {
+				f = l.computeEffectiveLighting(world, x, y, z, light, originalBrightness, f);
+			}
+		}
+		return f;
 	}
 
-	public static int fireMixed(int orig, IBlockAccess world, int x, int y, int z, int sky, int block) {
-		LightMixedBrightnessEvent evt = new LightMixedBrightnessEvent(world, x, y, z, block, sky, orig);
-		MinecraftForge.EVENT_BUS.post(evt);
-		return evt.value;
+	public static int fireBrightness(int orig, IBlockAccess world, int x, int y, int z, int sky, int block) {
+		int value = orig;
+		if (listenersBrightness != null) {
+			int packedValue = sky << 20 | block << 4;
+			for (BlockVisualBrightnessWatcher l : listenersBrightness) {
+				value = l.computeBlockVisualBrightness(world, x, y, z, block, sky, packedValue, orig, value);
+			}
+		}
+		return value;
 	}
 
-	public static class LightMixedBrightnessEvent extends PositionEventBase {
+	public static interface BlockLightingWatcher extends EventWatcher {
 
-		public final int blockLight;
-		public final int skyLight;
-		public final int originalValue;
-		public int value;
+	}
 
-		public LightMixedBrightnessEvent(IBlockAccess world, int x, int y, int z, int bl, int skyl, int orig) {
-			super(world, x, y, z);
-			blockLight = bl;
-			skyLight = skyl;
-			originalValue = orig;
-			value = orig;
-		}
+	public static interface LightBrightnessWatcher extends BlockLightingWatcher {
 
-		public int getBrightnessFor(int block, int sky) {
-			return sky << 20 | block << 4;
-		}
+		float computeEffectiveLighting(World world, int x, int y, int z, int lightLevel, float originalBrightness, float currentBrightness);
+
+	}
+
+	public static interface BlockVisualBrightnessWatcher extends BlockLightingWatcher {
+
+		int computeBlockVisualBrightness(IBlockAccess world, int x, int y, int z, int blockLight, int skyLight, int packedLight, int originalValue, int currentValue);
 
 	}
 

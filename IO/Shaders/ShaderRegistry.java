@@ -154,6 +154,7 @@ public class ShaderRegistry {
 		if (currentlyRunning == null)
 			error(DragonAPIInit.instance, null, "Cannot stop a shader when none is running!", null);
 		GL20.glUseProgram(0);
+		//GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
 		currentlyRunning.checkForError();
 		currentlyRunning = null;
 	}
@@ -292,10 +293,8 @@ public class ShaderRegistry {
 	public static enum ShaderDomain {
 		//BLOCK,
 		/** note there can only be one active "WORLD" shader! */
+		MANUAL,
 		WORLD,
-		TESR,
-		ENTITY,
-		GUI,
 		GLOBAL,
 		GLOBALNOGUI();
 	}

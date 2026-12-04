@@ -301,4 +301,8 @@ public final class AppIconManager {
 		currentTitle = s;
 		Display.setTitle(s);
 	}
+
+	public static String getCurrentTitle() {
+		return Strings.isNullOrEmpty(currentTitle) ? defaultTitle : currentTitle;
+	}
 }

@@ -180,7 +180,7 @@ public abstract class BasicFontRenderer extends FontRenderer implements IResourc
 	}
 
 	@Override
-	protected float renderDefaultChar(int charIndex, boolean italic) {
+	public float renderDefaultChar(int charIndex, boolean italic) {
 		return this.renderCharFraction(charIndex, italic, 1);
 	}
 

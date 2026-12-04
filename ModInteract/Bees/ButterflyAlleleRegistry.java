@@ -305,7 +305,7 @@ public class ButterflyAlleleRegistry {
 			return valueOf(tag);
 		}
 	}
-	/*
+
 	public static enum Metabolisms implements ButterflyGene {
 		SLOWEST("Slowest"),
 		SLOWER("Slower"),
@@ -349,7 +349,7 @@ public class ButterflyAlleleRegistry {
 			return null;
 		}
 	}
-	 */
+
 	public static enum Tolerance implements ButterflyGene {
 		UP("Up"),
 		DOWN("Down"),
