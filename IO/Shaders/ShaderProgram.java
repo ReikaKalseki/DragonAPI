@@ -384,11 +384,11 @@ public final class ShaderProgram implements Comparable<ShaderProgram> {
 		GL20.glAttachShader(programID, fragmentID);
 		GL20.glLinkProgram(programID);
 		if (GL20.glGetProgrami(programID, GL20.GL_LINK_STATUS) == GL11.GL_FALSE) {
-			ShaderRegistry.error(owner, identifier, "Shader was not linked properly: "+ShaderRegistry.parseError(programID), null);
+			ShaderRegistry.error(owner, identifier, "Shader was not linked properly: "+ShaderRegistry.parseError(true, programID), null);
 		}
 		GL20.glValidateProgram(programID);
 		if (GL20.glGetProgrami(programID, GL20.GL_VALIDATE_STATUS) == GL11.GL_FALSE) {
-			ShaderRegistry.error(owner, identifier, "Shader failed to validate: "+ShaderRegistry.parseError(programID), null);
+			ShaderRegistry.error(owner, identifier, "Shader failed to validate: "+ShaderRegistry.parseError(true, programID), null);
 		}
 	}
 

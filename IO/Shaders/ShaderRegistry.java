@@ -18,6 +18,7 @@ import org.lwjgl.opengl.GL20;
 import org.lwjgl.opengl.GL40;
 
 import com.google.common.base.Charsets;
+import com.google.common.base.Strings;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
@@ -179,8 +180,12 @@ public class ShaderRegistry {
 		GL20.glShaderSource(id, sdata);
 		GL20.glCompileShader(id);
 
-		if (GL20.glGetShaderi(id, GL20.GL_COMPILE_STATUS) == GL11.GL_FALSE)
-			error(mod, name, "Shader was not able to be constructed: "+ShaderRegistry.parseError(id), type);
+		if (GL20.glGetShaderi(id, GL20.GL_COMPILE_STATUS) == GL11.GL_FALSE) {
+			String err = ShaderRegistry.parseError(false, id);
+			if (Strings.isNullOrEmpty(err))
+				err = "OGL returned no information";
+			error(mod, name, "Shader was not able to be constructed: "+err, type);
+		}
 
 		return id;
 	}
@@ -286,8 +291,8 @@ public class ShaderRegistry {
 		completeActiveShaderType();
 	}
 
-	public static String parseError(int programID) {
-		return GL20.glGetProgramInfoLog(programID, /*GL20.glGetProgrami(programID, GL20.GL_INFO_LOG_LENGTH)*/524288);
+	public static String parseError(boolean link, int programID) {
+		return link ? GL20.glGetProgramInfoLog(programID, 524288) : GL20.glGetShaderInfoLog(programID, 524288);
 	}
 
 	public static enum ShaderDomain {

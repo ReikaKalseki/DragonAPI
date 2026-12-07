@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.RenderBlocks;
 import net.minecraft.client.renderer.RenderGlobal;
 import net.minecraft.client.renderer.entity.RenderItem;
 import net.minecraft.client.shader.Framebuffer;
+import net.minecraft.inventory.Container;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.biome.BiomeGenBase;
@@ -25,6 +26,7 @@ import Reika.DragonAPI.Extras.ReikaShader;
 import Reika.DragonAPI.IO.Shaders.ShaderRegistry;
 import Reika.DragonAPI.IO.Shaders.ShaderRegistry.ShaderDomain;
 import Reika.DragonAPI.Instantiable.Event.Client.RenderCursorStackEvent;
+import Reika.DragonAPI.Libraries.Registry.ReikaItemHelper;
 import Reika.DragonAPI.Libraries.Rendering.ReikaRenderHelper;
 
 import cpw.mods.fml.relauncher.Side;
@@ -98,5 +100,16 @@ public class ASMCallsClient {
 
 	public static void preTessellatorStart() {
 		GL11.glAlphaFunc(GL11.GL_GEQUAL, 2/255F);
+	}
+
+	public static void handleSlotSync(Container c, int slot, ItemStack is) {
+		ItemStack has = slot < 0 || slot >= c.inventorySlots.size() ? null : c.getSlot(slot).getStack();
+		if (is != null && ReikaItemHelper.matchStacks(is, has, true)) {
+			has.stackSize = is.stackSize;
+			has.setTagCompound(is.stackTagCompound);
+		}
+		else {
+			c.putStackInSlot(slot, is);
+		}
 	}
 }

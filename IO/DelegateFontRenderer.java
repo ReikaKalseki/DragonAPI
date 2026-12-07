@@ -1,8 +1,8 @@
 /*******************************************************************************
  * @author Reika Kalseki
- * 
+ *
  * Copyright 2017
- * 
+ *
  * All rights reserved.
  * Distribution of the software in any form is only allowed with
  * explicit, prior permission from the owner.
@@ -140,6 +140,17 @@ public final class DelegateFontRenderer extends FontRenderer {
 		}
 		return sg;
 	}
+	/*
+	private static class CustomCharRenderer extends FontRenderer {
+
+		private final FontRenderer baseRenderer;
+
+		private CustomCharRenderer(FontRenderer base) {
+			super(Minecraft.getMinecraft().gameSettings, ReikaTextureHelper.font, Minecraft.getMinecraft().renderEngine, false);
+			baseRenderer = base;
+		}
+
+	}*/
 
 
 }

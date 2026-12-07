@@ -75,6 +75,18 @@ public final class ReikaImageLoader {
 		}
 	}
 
+	public static BufferedImage readImage(ResourceLocation loc) {
+		DragonAPICore.log("Pipelining texture from ResourceLocation "+loc);
+		try(InputStream inputfile = Minecraft.getMinecraft().getResourceManager().getResource(loc).getInputStream()) {
+			return readImage(inputfile, loc.getResourcePath(), null);
+		}
+		catch (IOException e) {
+			DragonAPICore.logError("Default image ResourceLocation at "+loc+" not found.");
+			e.printStackTrace();
+			return missingtex;
+		}
+	}
+
 	/** Returns a BufferedImage read off the provided filepath.
 	 * Args: File */
 	public static BufferedImage readImage(File f, ImageEditor editor) {

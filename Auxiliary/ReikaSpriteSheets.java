@@ -315,7 +315,7 @@ public final class ReikaSpriteSheets {
 		 */
 	}
 
-	private static void prepareInvRender() {
+	public static void prepareInvRender() {
 		double r = 45;
 		double r2 = -30;
 		double s = 1.6;

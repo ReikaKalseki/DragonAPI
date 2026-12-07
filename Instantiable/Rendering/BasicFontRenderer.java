@@ -97,6 +97,9 @@ public abstract class BasicFontRenderer extends FontRenderer implements IResourc
 
 	public boolean parseBBCode;
 
+	public static final int CHAT_FORMAT_MARKER = 167;
+	public static final int RGB_FORMAT_MARKER = 164;
+
 	public BasicFontRenderer(boolean unicode) {
 		super(Minecraft.getMinecraft().gameSettings, ReikaTextureHelper.font, Minecraft.getMinecraft().renderEngine, unicode);
 		unicodeFlag = unicode;
@@ -170,7 +173,7 @@ public abstract class BasicFontRenderer extends FontRenderer implements IResourc
 			GL11.glColor4f(ReikaColorAPI.getRed(wipe.wipeColor)/255F, ReikaColorAPI.getGreen(wipe.wipeColor)/255F, ReikaColorAPI.getBlue(wipe.wipeColor)/255F, ReikaColorAPI.getAlpha(wipe.wipeColor)/255F);
 		}
 		else {
-			GL11.glColor4f(red, blue, green, alpha);
+			//GL11.glColor4f(red, blue, green, alpha);
 		}
 		return c == 32 ? 4.0F : (!unicodeFlag && charMap.contains(c) ? this.renderCharFraction(charIndex, italic, this.getFraction(index)) : this.renderUnicodeChar(c, italic));
 	}
@@ -376,6 +379,36 @@ public abstract class BasicFontRenderer extends FontRenderer implements IResourc
 		}
 		currentString = sg;
 		for (int i = 0; i < sg.length(); i++) {
+			char c0 = sg.charAt(i);
+			if (c0 == RGB_FORMAT_MARKER) {
+				try {
+					String rgb = sg.toLowerCase().substring(i+1);
+					int chars = 6;
+					if (rgb.startsWith("0x")) {
+						chars = 8;
+						rgb = rgb.substring(2);
+					}
+					else if (rgb.charAt(0) == '#') {
+						chars = 7;
+						rgb = rgb.substring(1);
+					}
+					int k = Integer.parseInt(rgb.substring(0, 6), 16);
+					if (shadow)
+						k = ReikaColorAPI.getColorWithBrightnessMultiplier(k, 0.33F);
+					textColor = k;
+					//red = (k >> 16) / 255.0F;
+					//blue = (k >> 8 & 255) / 255.0F; //this is a vanilla bug you need to copy!
+					//green = (k & 255) / 255.0F;
+					GL11.glColor4f((k >> 16) / 255.0F, (k >> 8 & 255) / 255.0F, (k & 255) / 255.0F, alpha);
+
+					i += chars;
+					continue;
+				}
+				catch (Exception e) {
+					e.printStackTrace();
+				}
+			}
+
 			if (this.renderCharInString(sg, i, shadow))
 				i++;
 		}
@@ -390,7 +423,8 @@ public abstract class BasicFontRenderer extends FontRenderer implements IResourc
 		int j;
 		int k;
 
-		if (c0 == 167 && idx+1 < sg.length()) {
+
+		if (c0 == CHAT_FORMAT_MARKER && idx+1 < sg.length()) {
 			j = this.getFormatIndex(sg.toLowerCase().charAt(idx+1));
 
 			if (j < 16) {
@@ -434,7 +468,6 @@ public abstract class BasicFontRenderer extends FontRenderer implements IResourc
 				GL11.glColor4f(red, blue, green, alpha);
 			}
 
-			idx++;
 			return true;
 		}
 		else {
@@ -569,6 +602,19 @@ public abstract class BasicFontRenderer extends FontRenderer implements IResourc
 
 			for (int j = 0; j < sg.length(); j++) {
 				char c0 = sg.charAt(j);
+
+				if (c0 == RGB_FORMAT_MARKER) {
+						String rgb = sg.toLowerCase().substring(i+1);
+						int chars = 6;
+						if (rgb.startsWith("0x"))
+							chars = 8;
+						else if (rgb.charAt(0) == '#')
+							chars = 7;
+
+						j += chars;
+						continue;
+				}
+
 				int k = this.getCharWidth(c0);
 
 				if (k < 0 && j < sg.length()-1) {
