@@ -28,6 +28,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.util.MathHelper;
@@ -39,6 +40,8 @@ import net.minecraft.world.MinecraftException;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraft.world.biome.BiomeGenMutated;
+import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 import net.minecraft.world.gen.structure.MapGenVillage;
 import net.minecraft.world.gen.structure.StructureStrongholdPieces;
 import net.minecraft.world.gen.structure.StructureVillagePieces;
@@ -362,5 +365,20 @@ public class ASMCalls {
 				return false;
 		}
 		return true;
+	}
+
+	public static void initChunkBlockContent(ExtendedBlockStorage ebs, int x, int y, int z, Block b, Chunk c) {
+		ebs.func_150818_a(x, y, z, b);
+		TileEntity te = b.createTileEntity(c.worldObj, 0);
+		if (te != null)
+			c.func_150812_a(x, ebs.getYLocation()+y, z, te);
+	}
+
+	public static void initChunkBlockMeta(ExtendedBlockStorage ebs, int x, int y, int z, int meta, Chunk c) {
+		ebs.setExtBlockMetadata(x, y, z, meta);
+		int dy = ebs.getYLocation()+y;
+		TileEntity te = c.getBlock(x, dy, z).createTileEntity(c.worldObj, meta);
+		if (te != null)
+			c.func_150812_a(x, dy, z, te);
 	}
 }

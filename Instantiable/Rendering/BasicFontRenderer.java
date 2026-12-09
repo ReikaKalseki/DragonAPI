@@ -604,15 +604,15 @@ public abstract class BasicFontRenderer extends FontRenderer implements IResourc
 				char c0 = sg.charAt(j);
 
 				if (c0 == RGB_FORMAT_MARKER) {
-						String rgb = sg.toLowerCase().substring(i+1);
-						int chars = 6;
-						if (rgb.startsWith("0x"))
-							chars = 8;
-						else if (rgb.charAt(0) == '#')
-							chars = 7;
+					String rgb = sg.toLowerCase().substring(j+1);
+					int chars = 6;
+					if (rgb.startsWith("0x"))
+						chars = 8;
+					else if (rgb.charAt(0) == '#')
+						chars = 7;
 
-						j += chars;
-						continue;
+					j += chars;
+					continue;
 				}
 
 				int k = this.getCharWidth(c0);

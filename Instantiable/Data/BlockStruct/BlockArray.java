@@ -19,6 +19,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.Predicate;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockLiquid;
@@ -142,6 +143,15 @@ public class BlockArray implements Iterable<Coordinate> {
 			return this.addBlockCoordinate(x, y, z);
 		}
 		return false;
+	}
+
+	public void removeIf(Predicate<Coordinate> filter) {
+		HashSet<Coordinate> take = new HashSet(keys);
+		for (Coordinate c : take) {
+			if (filter.test(c))
+				this.removeKey(c);
+		}
+		this.recalcLimits();
 	}
 
 	public void remove(int x, int y, int z) {

@@ -220,7 +220,6 @@ public class DragonAPIInit extends DragonAPIMod {
 
 	public DragonAPIInit() {
 		super();
-
 	}
 
 	@EventHandler

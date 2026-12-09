@@ -1561,11 +1561,15 @@ public final class ReikaRenderHelper extends DragonAPICore {
 		Minecraft.getMinecraft().mouseHelper.grabMouseCursor();
 	}
 
-	public static void renderBlockSubCube(int x, int y, int z, double dx, double dy, double dz, double s, Tessellator v5, RenderBlocks rb, Block b, int meta) {
-		renderBlockSubCube(x, y, z, dx, dy, dz, s, s, s, v5, rb, b, meta);
+	public static void renderBlockSubCube(int x, int y, int z, double dx, double dy, double dz, double s, RenderBlocks rb, Block b, int meta) {
+		renderBlockSubCube(x, y, z, dx, dy, dz, s, s, s, rb, b, meta);
 	}
 
-	public static void renderBlockSubCube(int x, int y, int z, double dx, double dy, double dz, double sx, double sy, double sz, Tessellator v5, RenderBlocks rb, Block b, int meta) {
+	public static void renderBlockSubCube(int x, int y, int z, double dx, double dy, double dz, double sx, double sy, double sz, RenderBlocks rb, Block b, int meta) {
+		renderBlockSubCube(x, y, z, dx, dy, dz, sx, sy, sz, rb, b, meta, 1, 1, 1);
+	}
+
+	public static void renderBlockSubCube(int x, int y, int z, double dx, double dy, double dz, double sx, double sy, double sz, RenderBlocks rb, Block bk, int meta, double r, double g, double b) {
 		boolean flag = rb.renderAllFaces;
 		rb.renderAllFaces = true;
 		rb.renderMinX = dx/16+0.001; //offset is to force light from center
@@ -1575,7 +1579,7 @@ public final class ReikaRenderHelper extends DragonAPICore {
 		rb.renderMaxY = rb.renderMinY+sy/16-0.001;
 		rb.renderMaxZ = rb.renderMinZ+sz/16-0.001;
 		rb.partialRenderBounds = true;
-		rb.renderStandardBlockWithColorMultiplier(b, x, y, z, 1, 1, 1);
+		rb.renderStandardBlockWithColorMultiplier(bk, x, y, z, (float)r, (float)g, (float)b);
 		rb.setRenderBounds(0, 0, 0, 1, 1, 1);
 		rb.renderAllFaces = flag;
 	}
