@@ -127,6 +127,7 @@ import Reika.DragonAPI.ModInteract.DeepInteract.EnderIOFacadeHandler;
 import Reika.DragonAPI.ModInteract.DeepInteract.PlanetDimensionHandler;
 import Reika.DragonAPI.ModInteract.DeepInteract.ReikaMystcraftHelper;
 import Reika.DragonAPI.ModInteract.ItemHandlers.NaturaBlockHandler;
+import Reika.DragonAPI.ModInteract.ItemHandlers.ThaumItemHelper;
 import Reika.DragonAPI.ModRegistry.InterfaceCache;
 import Reika.DragonAPI.ModRegistry.ModCropList;
 
@@ -1378,8 +1379,16 @@ public final class ReikaWorldHelper extends DragonAPICore {
 		ch.setBiomeArray(biomes);
 		ch.setChunkModified();
 		if (applyEnvironment) {
-			for (int i = 0; i < 256; i++)
+			for (int i = 0; i < 256; i++) {
 				temperatureEnvironment(world, x, i, z, ReikaBiomeHelper.getBiomeTemp(world, biome));
+				if (ModList.THAUMCRAFT.isLoaded()) {
+					Block b = world.getBlock(x, i, z);
+					int meta = world.getBlockMetadata(x, i, z);
+					boolean solid = ThaumItemHelper.BlockEntry.TAINT.match(b, meta);
+					if (solid || ThaumItemHelper.BlockEntry.TAINT.match(b, meta))
+						world.setBlock(x, i, z, i <= 64 || solid ? Blocks.stone : Blocks.air);
+				}
+			}
 		}
 
 		if (!world.isRemote) {
@@ -2538,10 +2547,10 @@ public final class ReikaWorldHelper extends DragonAPICore {
 	public static void convertBiomeRegionFrom(World world, int x, int z, BiomeGenBase from, BiomeGenBase to, BiomeGenBase same, int depthLimit, boolean applyEnv) {
 		HashSet<Coordinate> done = new HashSet();
 		HashSet<Coordinate> next = new HashSet();
-		HashSet<Coordinate> next2 = new HashSet();
 		next.add(new Coordinate(x, 0, z));
 		int n = 0;
 		while (!next.isEmpty() && (n < depthLimit || depthLimit == -1)) {
+			HashSet<Coordinate> next2 = new HashSet();
 			for (Coordinate c : next) {
 				BiomeGenBase put = to == null ? getNaturalGennedBiomeAt(world, c.xCoord, c.zCoord) : to;
 				if (put == from && same != null) {

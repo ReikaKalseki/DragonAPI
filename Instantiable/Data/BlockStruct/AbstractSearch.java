@@ -208,7 +208,7 @@ public abstract class AbstractSearch {
 		}
 
 		public LinkedList<Coordinate> getPath() {
-			return new LinkedList(path);
+			return path == null ? null : new LinkedList(path);
 		}
 
 		public boolean isValid(World world) {

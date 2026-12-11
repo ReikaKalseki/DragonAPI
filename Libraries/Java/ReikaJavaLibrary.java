@@ -990,6 +990,24 @@ public final class ReikaJavaLibrary extends DragonAPICore {
 		return splitLong(Double.doubleToRawLongBits(val));
 	}
 
+	public static Integer[] buildIntList(Number... nums) {
+		ArrayList<Integer> li = new ArrayList();
+		for (Number n : nums) {
+			if (n instanceof Double || n instanceof Float) {
+				for (int p : splitDoubleToInts(n.doubleValue()))
+					li.add(p);
+			}
+			else if (n instanceof Long) {
+				for (int p : splitLong(n.longValue()))
+					li.add(p);
+			}
+			else {
+				li.add(n.intValue());
+			}
+		}
+		return li.toArray(new Integer[li.size()]);
+	}
+
 	public static byte[] splitIntToHexChars(int val) {
 		byte[] arr = new byte[8];
 		for (int i = 0; i < 8; i++) {

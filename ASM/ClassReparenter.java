@@ -18,9 +18,14 @@ import java.util.Iterator;
 
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.InnerClassNode;
+import org.objectweb.asm.tree.InsnList;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
 
 import net.minecraft.launchwrapper.IClassTransformer;
 import net.minecraftforge.classloading.FMLForgePlugin;
@@ -92,8 +97,23 @@ public class ClassReparenter implements IClassTransformer {
 
 	private boolean handleReparent(ClassNode cn, String[] parts) {
 		if (!ReikaASMHelper.checkForClass(parts[0])) {
+			String old = cn.superName;
 			parts[1] = parts[1].replace('.', '/');
 			cn.superName = parts[1];
+			for (MethodNode m : cn.methods) {
+				//if (m.name.equalsIgnoreCase("<init>")) {
+				InsnList li = m.instructions;
+				for (int i = 0; i < li.size(); i++) {
+					AbstractInsnNode ain = li.get(i);
+					if (ain.getOpcode() == Opcodes.INVOKESPECIAL) {
+						MethodInsnNode min = (MethodInsnNode)ain;
+						if (min.owner.equals(old)) {
+							min.owner = cn.superName;
+						}
+					}
+				}
+				//}
+			}
 			return true;
 		}
 		return false;
