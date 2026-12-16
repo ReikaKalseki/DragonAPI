@@ -13,6 +13,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.MalformedURLException;
 import java.net.URI;
@@ -21,11 +22,19 @@ import java.net.URLConnection;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import javax.swing.JOptionPane;
 
 import org.apache.commons.codec.Charsets;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
 import net.minecraftforge.common.MinecraftForge;
 
@@ -63,7 +72,8 @@ public class RemoteAssetLoader {
 
 	public void registerAssets(RemoteAssetRepository rar) {
 		rar.load();
-		for (RemoteAsset a : rar.getAssets()) {
+		for (Object o : rar.getAssets().values()) {
+			RemoteAsset a = (RemoteAsset)o;
 			if (a.requiresDownload)
 				downloadingAssets.add(a);
 		}
@@ -183,6 +193,7 @@ public class RemoteAssetLoader {
 			f.delete();
 			f.createNewFile();
 			URLConnection c = new URL(dat.path).openConnection();
+			c.setRequestProperty("User-Agent", "DragonAPI-RemoteAssetLoader");
 			try(InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(f)) {
 				long time = System.currentTimeMillis();
 				ReikaFileReader.copyFile(in, out, 4096, this);
@@ -210,18 +221,20 @@ public class RemoteAssetLoader {
 		protected final String path;
 		protected final long size;
 		protected final String hash;
+		protected final HashType hashType;
 
-		public AssetData(RemoteAsset a, String p, String n, String h, long s) {
+		public AssetData(RemoteAsset a, String p, String n, HashType ht, String h, long s) {
 			asset = a;
 			name = n;
 			path = p;
 			size = s;
 			hash = h;
+			hashType = ht;
 		}
 
 		private String getLocalHash() {
 			File f = asset.getLocalPath();
-			return f.exists() ? ReikaFileReader.getHash(f, HashType.MD5) : "";
+			return f.exists() ? ReikaFileReader.getHash(f, hashType) : "";
 		}
 
 		protected boolean match() {
@@ -234,99 +247,30 @@ public class RemoteAssetLoader {
 
 	}
 
-	public static abstract class RemoteAssetRepository implements ConnectionErrorHandler {
+	public static abstract class RemoteAssetRepository<T, A extends RemoteAsset<T>> implements ConnectionErrorHandler {
 
-		private boolean nonAccessible;
+		protected boolean nonAccessible;
 
-		private final Collection<RemoteAsset> assets = new ArrayList();
+		protected final HashMap<String, A> assets = new HashMap();
 
-		private final DragonAPIMod mod;
+		public final DragonAPIMod mod;
 
 		protected RemoteAssetRepository(DragonAPIMod mod) {
 			this.mod = mod;
 		}
 
-		private final void load() {
-			URL url = null;
-			try {
-				url = URI.create(this.getRepositoryURL()).toURL();
-			}
-			catch (MalformedURLException e) {
-				this.logError("Asset Repository URL invalid", true);
-				e.printStackTrace();
-				return;
-			}
-			List<String> li = ReikaFileReader.getFileAsLines(url, 10000, true, this, null);
-			if (li == null) {
-				if (!nonAccessible)
-					this.logError("Could not load asset repository", true);
-				return;
-			}
-			for (String s : li) {
-				RemoteAsset a = this.parseAsset(s);
-				if (a != null) {
-					assets.add(a);
-					a.filename = a.setFilename(s);
-					a.extension = a.setExtension(s);
-					a.data = a.constructData(s);
-					a.requiresDownload = !a.data.match();
-				}
-			}
-			this.writeList();
-			DragonAPICore.log(assets.size()+" remote assets for "+mod.getDisplayName()+" found at "+this.getDisplayName()+": "+assets);
+		protected abstract void load();
+
+		protected abstract void writeList();
+
+		protected abstract A parseAsset(T line);
+
+		protected final Map<String, A> getAssets() {
+			return Collections.unmodifiableMap(assets);
 		}
 
-		private void writeList() {
-			try {
-				File f = new File(this.getLocalStorageFolder(), "file_list.dat");
-				f.mkdirs();
-				f.delete();
-				f.createNewFile();
-				ArrayList<String> li = new ArrayList();
-				li.add("File list for remote asset repository '"+this.getDisplayName()+"'");
-				li.add("Downloaded from "+this.getRepositoryURL()+" to "+this.getLocalStorageFolder());
-				int n = li.get(li.size()-1).length();
-				StringBuilder sb = new StringBuilder();
-				for (int i = 0; i < n; i++) {
-					sb.append("=");
-				}
-				li.add(sb.toString());
-				for (RemoteAsset a : assets) {
-					li.add(a.getDisplayName()+" -> "+a.getLocalPath()+" {Size="+a.data.size+" B,  Hash="+a.data.hash+"}");
-				}
-				ReikaFileReader.writeLinesToFile(f, li, true, Charsets.UTF_8);
-				DragonAPICore.log("Writing file list for remote asset repository '"+this.getDisplayName()+"' to disk.");
-			}
-			catch (IOException e) {
-				DragonAPICore.logError("Remote asset repository '"+this.getDisplayName()+"' could not save its file list to disk.");
-				e.printStackTrace();
-			}
-		}
-
-		protected abstract RemoteAsset parseAsset(String line);
-
-		protected final Collection<RemoteAsset> getAssets() {
-			return Collections.unmodifiableCollection(assets);
-		}
-
-		public final Collection<String> getAvailableResources() {
-			File file = new File(this.getLocalStorageFolder(), "file_list.dat");
-			ArrayList<String> ret = new ArrayList();
-			if (!file.exists()) {
-				return ret;
-			}
-			List<String> li = ReikaFileReader.getFileAsLines(file, true, Charsets.UTF_8);
-			for (String s : li) {
-				int idx = s.indexOf('>');
-				int idx2 = s.indexOf('{');
-				if (idx >= 0 && idx2 >= idx) {
-					String p = s.substring(idx+2, idx2-1);
-					File f = new File(p);
-					if (f.exists())
-						ret.add(p);
-				}
-			}
-			return ret;
+		public final Collection<A> getAvailableResources() {
+			return assets.values().stream().filter(a -> a.getLocalPath().exists()).collect(Collectors.toList());
 		}
 
 		public abstract String getRepositoryURL();
@@ -357,7 +301,7 @@ public class RemoteAssetLoader {
 			this.logError("Timed Out", false);
 		}
 
-		private final void logError(String msg, boolean bigWarn) {
+		protected final void logError(String msg, boolean bigWarn) {
 			nonAccessible = true;
 			/*mod.getModLogger()*/DragonAPICore.logError("Error accessing online asset data file: "+msg);
 			if (bigWarn) {
@@ -374,24 +318,175 @@ public class RemoteAssetLoader {
 
 	}
 
-	public static abstract class RemoteAsset {
+	public static abstract class FolderAssetRepository extends RemoteAssetRepository<String, RemoteAsset<String>> {
 
-		private final DragonAPIMod mod;
-		private final RemoteAssetRepository parent;
-
-		private String filename;
-		private String extension;
-		private boolean requiresDownload;
-		private AssetData data;
-		private boolean downloaded;
-
-		protected RemoteAsset(DragonAPIMod mod, RemoteAssetRepository rar) {
-			this.mod = mod;
-			parent = rar;
+		protected FolderAssetRepository(DragonAPIMod mod) {
+			super(mod);
 		}
 
-		public abstract String setFilename(String line);
-		public abstract String setExtension(String line);
+		@Override
+		protected final void load() {
+			URL url = null;
+			try {
+				url = URI.create(this.getRepositoryURL()).toURL();
+			}
+			catch (MalformedURLException e) {
+				this.logError("Asset Repository URL invalid", true);
+				e.printStackTrace();
+				return;
+			}
+			List<String> li = ReikaFileReader.getFileAsLines(url, 10000, true, this, null);
+			if (li == null) {
+				if (!nonAccessible)
+					this.logError("Could not load asset repository", true);
+				return;
+			}
+			for (String s : li) {
+				RemoteAsset<String> a = this.parseAsset(s);
+				if (a != null) {
+					assets.put(a.filename, a);
+					a.data = a.constructData(s);
+					a.requiresDownload = !a.data.match();
+				}
+			}
+			this.writeList();
+			DragonAPICore.log(assets.size()+" remote assets for "+mod.getDisplayName()+" found at "+this.getDisplayName()+": "+assets);
+		}
+
+		@Override
+		protected final void writeList() {
+			try {
+				File f = new File(this.getLocalStorageFolder(), "file_list.dat");
+				f.mkdirs();
+				f.delete();
+				f.createNewFile();
+				ArrayList<String> li = new ArrayList();
+				li.add("File list for remote asset repository '"+this.getDisplayName()+"'");
+				li.add("Downloaded from "+this.getRepositoryURL()+" to "+this.getLocalStorageFolder());
+				int n = li.get(li.size()-1).length();
+				StringBuilder sb = new StringBuilder();
+				for (int i = 0; i < n; i++) {
+					sb.append("=");
+				}
+				li.add(sb.toString());
+				for (RemoteAsset a : assets.values()) {
+					li.add(a.getDisplayName()+" -> "+a.getLocalPath()+" {Size="+a.data.size+" B,  Hash="+a.data.hash+"}");
+				}
+				ReikaFileReader.writeLinesToFile(f, li, true, Charsets.UTF_8);
+				DragonAPICore.log("Writing file list for remote asset repository '"+this.getDisplayName()+"' to disk.");
+			}
+			catch (IOException e) {
+				DragonAPICore.logError("Remote asset repository '"+this.getDisplayName()+"' could not save its file list to disk.");
+				e.printStackTrace();
+			}
+		}
+
+		@Override
+		protected abstract RemoteAsset parseAsset(String line);
+
+	}
+
+	public static class GithubReleaseAsset extends RemoteAsset<JsonObject> {
+
+		private final Function<String, String> displayName;
+
+		protected GithubReleaseAsset(DragonAPIMod mod, GithubReleaseAssetRepository rar, String n, String ext, Function<String, String> d) {
+			super(mod, rar, n, ext);
+			displayName = d;
+		}
+
+		@Override
+		protected final AssetData constructData(JsonObject line) {
+			String url = line.get("browser_download_url").getAsString();
+			long size = line.get("size").getAsLong();
+			JsonElement d = line.get("digest");
+			String sha = (d != null && !d.isJsonNull()) ? d.getAsString().replace("sha256:", "") : "";
+			return new AssetData(this, url, filename, HashType.SHA256, sha, size);
+		}
+
+		@Override
+		public String getDisplayName() {
+			return filename;
+		}
+
+	}
+
+	public static abstract class GithubReleaseAssetRepository<A extends GithubReleaseAsset> extends RemoteAssetRepository<JsonObject, A> {
+
+		private final Function<String, String> displayName;
+
+		protected GithubReleaseAssetRepository(DragonAPIMod mod, Function<String, String> d) {
+			super(mod);
+			displayName = d;
+		}
+
+		@Override
+		protected final void load() {
+			int downloads = 0;
+			try {
+				URLConnection c = new URL(this.getRepositoryURL()).openConnection();
+				c.setRequestProperty("User-Agent", "DragonAPI-RemoteAssetLoader");
+				c.setRequestProperty("Accept", "application/vnd.github+json");
+				try (InputStream in = c.getInputStream(); InputStreamReader r = new InputStreamReader(in, Charsets.UTF_8)) {
+					JsonObject root = new JsonParser().parse(r).getAsJsonObject();
+					for (JsonElement el : root.getAsJsonArray("assets")) {
+						JsonObject obj = el.getAsJsonObject();
+						A a = this.parseAsset(obj);
+						if (a != null) {
+							assets.put(a.filename, a);
+							a.data = a.constructData(obj);
+							a.requiresDownload = !a.data.match();
+							if (a.requiresDownload)
+								downloads++;
+						}
+					}
+					this.postLoadAssets(root);
+				}
+			}
+			catch (MalformedURLException e) {
+				this.logError("Asset Repository URL invalid", true);
+				e.printStackTrace();
+				return;
+			}
+			catch (Exception e) {
+				if (!nonAccessible)
+					this.logError("Could not load asset repository: "+e.toString(), true);
+				e.printStackTrace();
+				return;
+			}
+
+			DragonAPICore.log(String.format("%d remote assets (%d requiring download) for %s found at %s: %s", assets.size(), downloads, mod.getDisplayName(), this.getDisplayName(), assets.toString()));
+		}
+
+		protected void postLoadAssets(JsonObject root) {
+
+		}
+
+		@Override
+		protected final void writeList() {
+			//NOOP
+		}
+
+	}
+
+	public static abstract class RemoteAsset<T> {
+
+		public final DragonAPIMod mod;
+		public final RemoteAssetRepository parent;
+
+		public final String filename;
+		public final String extension;
+
+		protected boolean requiresDownload;
+		protected AssetData data;
+		protected boolean downloaded;
+
+		protected RemoteAsset(DragonAPIMod mod, RemoteAssetRepository rar, String n, String ext) {
+			this.mod = mod;
+			parent = rar;
+			filename = n;
+			extension = ext;
+		}
 
 		public abstract String getDisplayName();
 
@@ -408,7 +503,7 @@ public class RemoteAssetLoader {
 			/*mod.getModLogger()*/DragonAPICore.log(s);
 		}
 
-		protected abstract AssetData constructData(String line);
+		protected abstract AssetData constructData(T line);
 
 		public final boolean downloadedSuccessfully() {
 			return downloaded;

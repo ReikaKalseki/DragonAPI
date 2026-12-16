@@ -128,7 +128,10 @@ public final class BlockKey implements BlockCheck, Comparable<BlockKey> {
 			BlockEnum be = (BlockEnum)reg;
 			return this.hasMetadata() && be.hasMultiValuedName() ? be.getMultiValuedName(metadata) : be.getBasicName();
 		}
-		return blockID.getLocalizedName()+":"+metadata;
+		String n = blockID.getLocalizedName();
+		if (metadata >= 0)
+			n += ":"+metadata;
+		return n;
 	}
 
 	public void writeToNBT(String tag, NBTTagCompound NBT) {

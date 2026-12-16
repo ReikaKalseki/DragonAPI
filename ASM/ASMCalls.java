@@ -369,16 +369,21 @@ public class ASMCalls {
 
 	public static void initChunkBlockContent(ExtendedBlockStorage ebs, int x, int y, int z, Block b, Chunk c) {
 		ebs.func_150818_a(x, y, z, b);
-		TileEntity te = b.createTileEntity(c.worldObj, 0);
-		if (te != null)
-			c.func_150812_a(x, ebs.getYLocation()+y, z, te);
+		if (b.hasTileEntity(0)) {
+			TileEntity te = b.createTileEntity(c.worldObj, 0);
+			if (te != null)
+				c.func_150812_a(x, ebs.getYLocation()+y, z, te);
+		}
 	}
 
 	public static void initChunkBlockMeta(ExtendedBlockStorage ebs, int x, int y, int z, int meta, Chunk c) {
 		ebs.setExtBlockMetadata(x, y, z, meta);
 		int dy = ebs.getYLocation()+y;
-		TileEntity te = c.getBlock(x, dy, z).createTileEntity(c.worldObj, meta);
-		if (te != null)
-			c.func_150812_a(x, dy, z, te);
+		Block b = c.getBlock(x, dy, z);
+		if (b.hasTileEntity(meta)) {
+			TileEntity te = b.createTileEntity(c.worldObj, meta);
+			if (te != null)
+				c.func_150812_a(x, dy, z, te);
+		}
 	}
 }

@@ -774,7 +774,7 @@ public class ControlledConfig {
 			parent = p;
 			category = c;
 			name = n;
-			this.data = default_;
+			data = default_;
 			index = idx;
 		}
 
@@ -815,12 +815,12 @@ public class ControlledConfig {
 
 		@Override
 		public String toString() {
-			return this.category+":"+this.name+" > "+this.data.toString();
+			return category+":"+name+" > "+data.toString();
 		}
 
 		@Override
 		public int compareTo(DataElement o) {
-			return Integer.compare(this.index, o.index);
+			return Integer.compare(index, o.index);
 		}
 	}
 

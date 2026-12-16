@@ -10,6 +10,7 @@
 package Reika.DragonAPI.Libraries.MathSci;
 
 import java.awt.Polygon;
+import java.text.DecimalFormat;
 
 import net.minecraft.util.MathHelper;
 
@@ -19,6 +20,8 @@ public final class ReikaMathLibrary extends DragonAPICore {
 
 	public static final double e = Math.E;				// s/e
 	public static final double pi = Math.PI;			// s/e
+
+	public static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("0.###");
 
 	/** Returns the pythagorean sum of the three inputs. Used mainly for vector magnitudes.
 	 * Args: x,y,z */
@@ -442,7 +445,7 @@ public final class ReikaMathLibrary extends DragonAPICore {
 		return y1+(y2-y1)*cosInterpolation(min, max, val);
 	}
 
-	/** Half a wave rather than the whole one */
+	/** Half a wave rather than the whole one */ //could make an asym version of this with arctan
 	public static double cosInterpolation2(double min, double max, double val, double y1, double y2) {
 		double dx = max-min;
 		double mm = min+dx*2;
@@ -586,5 +589,11 @@ public final class ReikaMathLibrary extends DragonAPICore {
 			val /= 10;
 		}
 		return sum;
+	}
+
+	public static double powReal(double base, double exp) {
+		if (base >= 0 || exp % 1D == 0)
+			return Math.pow(base, exp);
+		return -Math.pow(-base, exp);
 	}
 }

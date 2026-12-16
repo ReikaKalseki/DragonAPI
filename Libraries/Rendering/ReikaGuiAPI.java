@@ -42,7 +42,6 @@ import net.minecraftforge.oredict.ShapelessOreRecipe;
 
 import Reika.DragonAPI.DragonAPICore;
 import Reika.DragonAPI.ModList;
-import Reika.DragonAPI.Exception.MisuseException;
 import Reika.DragonAPI.IO.DelegateFontRenderer;
 import Reika.DragonAPI.Instantiable.Data.Maps.RectangleMap;
 import Reika.DragonAPI.Instantiable.Data.Maps.RegionMap;
@@ -135,22 +134,19 @@ public final class ReikaGuiAPI extends GuiScreen {
 	 * in that it automatically handles alpha channel (makes completely transparent full opaque) and changes 4-point method
 	 * to x-y-width-height. Args: x, y-topleft, width, height, color, alpha on/off
 	 */
-	public void drawRect(int par1, int par2, int par3, int par4, int par5, boolean par6)
+	public void drawRect(double par1, double par2, double par3, double par4, int par5, boolean par6)
 	{
-		int var5;
-		if (!par6) {
-			par5 = par5 | 0xff000000;
-		}
+		double var5;
+		if (!par6)
+			par5 |= 0xff000000;
 
-		if (par1 < par3)
-		{
+		if (par1 < par3) {
 			var5 = par1;
 			par1 = par3;
 			par3 = var5;
 		}
 
-		if (par2 < par4)
-		{
+		if (par2 < par4) {
 			var5 = par2;
 			par2 = par4;
 			par4 = var5;
@@ -371,18 +367,16 @@ public final class ReikaGuiAPI extends GuiScreen {
 	}
 
 	/** Draw a crafting recipe in the GUI. Args: x in, y in; items of: top-left, top, top-right, left,
-	 * center, right, bottom-left, bottom, bottom right; x out, y out; output item, shapeless t/f.
-	 * Input items MUST be a size-9 array! */
-	private void drawRecipe(RenderItem render, FontRenderer f, int x, int y, ItemStack[] in, int x2, int y2, ItemStack out, boolean shapeless) {
-		if (in.length != 9)
-			throw new MisuseException("DrawRecipe() requires 9 input items!");
+	 * center, right, bottom-left, bottom, bottom right; x out, y out; output item, shapeless t/f. */
+	public void drawRecipe(RenderItem render, FontRenderer f, int x, int y, ItemStack[] in, int x2, int y2, ItemStack out, boolean shapeless) {
 		int j = this.getScreenXInset();
 		int k = this.getScreenYInset();
 		for (int ii = 0; ii < 3; ii++) {
 			for (int jj = 0; jj < 3; jj++) {
-				if (in[ii*3+jj] != null) {
-					in[ii*3+jj].stackSize = 1;
-					this.drawItemStackWithTooltip(render, f, in[ii*3+jj], x+j+18*jj, y+k+18*ii);
+				int idx = ii*3+jj;
+				if (idx < in.length && in[idx] != null) {
+					in[idx].stackSize = 1;
+					this.drawItemStackWithTooltip(render, f, in[idx], x+j+18*jj, y+k+18*ii);
 				}
 			}
 		}
@@ -546,18 +540,18 @@ public final class ReikaGuiAPI extends GuiScreen {
 		this.drawGradientRect(j2 + k + 3, k2 - 3, j2 + k + 4, k2 + i1 + 3, j1, j1);
 		int k1 = 1347420415;
 		int l1 = (k1 & 16711422) >> 1 | k1 & -16777216;
-		this.drawGradientRect(j2 - 3, k2 - 3 + 1, j2 - 3 + 1, k2 + i1 + 3 - 1, k1, l1);
-		this.drawGradientRect(j2 + k + 2, k2 - 3 + 1, j2 + k + 3, k2 + i1 + 3 - 1, k1, l1);
-		this.drawGradientRect(j2 - 3, k2 - 3, j2 + k + 3, k2 - 3 + 1, k1, k1);
-		this.drawGradientRect(j2 - 3, k2 + i1 + 2, j2 + k + 3, k2 + i1 + 3, l1, l1);
+			this.drawGradientRect(j2 - 3, k2 - 3 + 1, j2 - 3 + 1, k2 + i1 + 3 - 1, k1, l1);
+			this.drawGradientRect(j2 + k + 2, k2 - 3 + 1, j2 + k + 3, k2 + i1 + 3 - 1, k1, l1);
+			this.drawGradientRect(j2 - 3, k2 - 3, j2 + k + 3, k2 - 3 + 1, k1, k1);
+			this.drawGradientRect(j2 - 3, k2 + i1 + 2, j2 + k + 3, k2 + i1 + 3, l1, l1);
 
-		GL11.glEnable(GL11.GL_TEXTURE_2D);
-		f.drawStringWithShadow(s, j2, k2, 0xffffffff);
-		GL11.glPopAttrib();
-		GL11.glPopMatrix();
+			GL11.glEnable(GL11.GL_TEXTURE_2D);
+			f.drawStringWithShadow(s, j2, k2, 0xffffffff);
+			GL11.glPopAttrib();
+			GL11.glPopMatrix();
 
-		if (cacheRenders)
-			tooltips.addItem(s, mx, my+8, f.getStringWidth(s)+24, f.FONT_HEIGHT+8);
+			if (cacheRenders)
+				tooltips.addItem(s, mx, my+8, f.getStringWidth(s)+24, f.FONT_HEIGHT+8);
 	}
 
 	public void drawSplitTooltipAt(FontRenderer f, List<String> li, int mx, int my) {
@@ -590,21 +584,21 @@ public final class ReikaGuiAPI extends GuiScreen {
 		this.drawGradientRect(j2 + k + 3, k2 - 3, j2 + k + 4, k2 + i1 + 3, j1, j1);
 		int k1 = 1347420415;
 		int l1 = (k1 & 16711422) >> 1 | k1 & -16777216;
-		this.drawGradientRect(j2 - 3, k2 - 3 + 1, j2 - 3 + 1, k2 + i1 + 3 - 1, k1, l1);
-		this.drawGradientRect(j2 + k + 2, k2 - 3 + 1, j2 + k + 3, k2 + i1 + 3 - 1, k1, l1);
-		this.drawGradientRect(j2 - 3, k2 - 3, j2 + k + 3, k2 - 3 + 1, k1, k1);
-		this.drawGradientRect(j2 - 3, k2 + i1 + 2, j2 + k + 3, k2 + i1 + 3, l1, l1);
+			this.drawGradientRect(j2 - 3, k2 - 3 + 1, j2 - 3 + 1, k2 + i1 + 3 - 1, k1, l1);
+			this.drawGradientRect(j2 + k + 2, k2 - 3 + 1, j2 + k + 3, k2 + i1 + 3 - 1, k1, l1);
+			this.drawGradientRect(j2 - 3, k2 - 3, j2 + k + 3, k2 - 3 + 1, k1, k1);
+			this.drawGradientRect(j2 - 3, k2 + i1 + 2, j2 + k + 3, k2 + i1 + 3, l1, l1);
 
-		GL11.glEnable(GL11.GL_TEXTURE_2D);
+			GL11.glEnable(GL11.GL_TEXTURE_2D);
 
-		for (int i = 0; i < li.size(); i++) {
-			String s = li.get(i);
-			f.drawStringWithShadow(s, j2, k2+i*10, 0xffffffff);
-			if (cacheRenders)
-				tooltips.addItem(s, mx, my+8+i*10, f.getStringWidth(s)+24, f.FONT_HEIGHT+8);
-		}
+			for (int i = 0; i < li.size(); i++) {
+				String s = li.get(i);
+				f.drawStringWithShadow(s, j2, k2+i*10, 0xffffffff);
+				if (cacheRenders)
+					tooltips.addItem(s, mx, my+8+i*10, f.getStringWidth(s)+24, f.FONT_HEIGHT+8);
+			}
 
-		GL11.glPopAttrib();
+			GL11.glPopAttrib();
 	}
 
 	public Map<String, Rectangle> getTooltips() {

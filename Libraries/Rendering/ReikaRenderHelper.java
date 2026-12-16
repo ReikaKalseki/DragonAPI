@@ -17,6 +17,7 @@ import java.util.EnumSet;
 import java.util.List;
 
 import org.lwjgl.BufferUtils;
+import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 import org.lwjgl.opengl.GL30;
@@ -41,6 +42,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
+import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.IIcon;
@@ -52,6 +54,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import Reika.DragonAPI.DragonAPICore;
+import Reika.DragonAPI.DragonOptions;
 import Reika.DragonAPI.Auxiliary.Trackers.TickRegistry.TickHandler;
 import Reika.DragonAPI.Auxiliary.Trackers.TickRegistry.TickType;
 import Reika.DragonAPI.Base.BlockTileEnum;
@@ -1934,6 +1937,13 @@ public final class ReikaRenderHelper extends DragonAPICore {
 		if (bk instanceof BlockTileEnum)
 			return ((BlockTileEnum)bk).getMapping(meta).getCraftedProduct(te);
 		return (ItemStack)ReikaObfuscationHelper.invoke("createStackedBlock", bk, meta);
+	}
+
+	public static void renderSlotDebug(Slot slot) {
+		if (Keyboard.isKeyDown(DragonOptions.DEBUGKEY.getValue()) && DragonOptions.TABNBT.getState()) {
+			ReikaTextureHelper.bindFontTexture();
+			Minecraft.getMinecraft().fontRenderer.drawString(String.format("%d", slot.getSlotIndex()), slot.xDisplayPosition+1, slot.yDisplayPosition+1, 0x888888);
+		}
 	}
 
 }
