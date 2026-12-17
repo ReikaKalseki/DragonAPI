@@ -30,6 +30,8 @@ import net.minecraft.client.resources.IResourceManagerReloadListener;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
 
+import Reika.DragonAPI.IO.DelegateFontRenderer;
+import Reika.DragonAPI.IO.DelegateFontRenderer.FontKey;
 import Reika.DragonAPI.Instantiable.Event.Client.TextureReloadEvent;
 import Reika.DragonAPI.Libraries.IO.ReikaTextureHelper;
 import Reika.DragonAPI.Libraries.MathSci.ReikaMathLibrary;
@@ -291,7 +293,11 @@ public abstract class BasicFontRenderer extends FontRenderer implements IResourc
 	 */
 	@Override
 	public final int drawString(String sg, int x, int y, int color, boolean shadow) {
-		return this.doDrawString(sg, x, y, color, shadow);
+		FontKey f = DelegateFontRenderer.getRenderer(sg);
+		if (f != null)
+			return f.renderer.doDrawString(f.text, x, y, color, shadow);
+		else
+			return this.doDrawString(sg, x, y, color, shadow);
 	}
 
 	public final int drawStringFloatPos(String sg, float x, float y, int color, boolean shadow) {
@@ -748,11 +754,17 @@ public abstract class BasicFontRenderer extends FontRenderer implements IResourc
 	 */
 	@Override
 	public final void drawSplitString(String sg, int x, int y, int color, int width) {
-		this.resetStyles();
-		textColor = width;
-		sg = this.trimStringNewline(sg);
-		wipe = null;
-		this.renderSplitString(sg, x, y, color, false);
+		FontKey f = DelegateFontRenderer.getRenderer(sg);
+		if (f != null && f.renderer != this) {
+			f.renderer.drawSplitString(f.text, x, y, color, width);
+		}
+		else {
+			this.resetStyles();
+			textColor = width;
+			sg = this.trimStringNewline(sg);
+			wipe = null;
+			this.renderSplitString(sg, x, y, color, false);
+		}
 	}
 
 	/**

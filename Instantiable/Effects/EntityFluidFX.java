@@ -42,6 +42,9 @@ public class EntityFluidFX extends EntityFX implements CustomRenderFX {
 
 	public EntityFluidFX(World world, double x, double y, double z, double vx, double vy, double vz, Fluid f) {
 		super(world, x, y, z, vx, vy, vz);
+		prevPosX = x;
+		prevPosY = y;
+		prevPosZ = z;
 		particleIcon = ReikaLiquidRenderer.getFluidIconSafe(f);
 		particleScale = 1F;
 		type = f;

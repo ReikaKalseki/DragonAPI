@@ -18,6 +18,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
+import com.google.common.base.Strings;
+
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockFlower;
 import net.minecraft.entity.EnumCreatureType;
@@ -53,6 +55,7 @@ import Reika.DragonAPI.Auxiliary.LoggingFilters;
 import Reika.DragonAPI.Auxiliary.LoggingFilters.LoggerType;
 import Reika.DragonAPI.Auxiliary.ModularLogger.ModularLoggerCommand;
 import Reika.DragonAPI.Auxiliary.NEI_DragonAPI_Config;
+import Reika.DragonAPI.Auxiliary.PopupWriter;
 import Reika.DragonAPI.Auxiliary.ProgressiveRecursiveBreaker;
 import Reika.DragonAPI.Auxiliary.RainTicker;
 import Reika.DragonAPI.Auxiliary.VillageTradeHandler;
@@ -205,6 +208,8 @@ import cpw.mods.fml.relauncher.SideOnly;
 
 @Mod(modid = "DragonAPI", version = "v@MAJOR_VERSION@@MINOR_VERSION@", acceptedMinecraftVersions = "[1.7.10]", certificateFingerprint = "@GET_FINGERPRINT@", dependencies=DragonAPICore.dependencies)
 public class DragonAPIInit extends DragonAPIMod {
+
+	public static final String DEVELOPER_NOTE = "@DEVELOPER_NOTE@";
 
 	public static final String packetChannel = "DragonAPIData";
 
@@ -452,8 +457,23 @@ public class DragonAPIInit extends DragonAPIMod {
 		this.startTiming(LoadPhase.LOAD);
 		proxy.registerSidedHandlersMain();
 
-		if (FMLCommonHandler.instance().getEffectiveSide() == Side.CLIENT)
+		if (FMLCommonHandler.instance().getEffectiveSide() == Side.CLIENT) {
 			RemoteAssetLoader.instance.checkAndStartDownloads();
+
+			if (!Strings.isNullOrEmpty(DEVELOPER_NOTE)) {
+				File f = new File(DragonAPICore.getMinecraftDirectory(), "mods/Reika/DevNoteFlags/"+this.getModVersion().toString());
+				f.getParentFile().mkdirs();
+				if (!f.exists()) {
+					PopupWriter.instance.addMessage(this.getModAuthorName()+" has included a message in this release. Use '/showDevNote' to see it.");
+					try {
+						f.createNewFile();
+					}
+					catch (IOException e) {
+						e.printStackTrace();
+					}
+				}
+			}
+		}
 
 		if (ReikaObfuscationHelper.isDeObfEnvironment())
 			TemporaryCodeCalls.load(event);

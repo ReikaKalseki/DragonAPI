@@ -11,6 +11,8 @@ package Reika.DragonAPI.Extras;
 
 import java.util.List;
 
+import com.google.common.base.Strings;
+
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.util.EnumChatFormatting;
@@ -88,6 +90,10 @@ public final class LoginHandler implements PlayerTracker {
 			syncPlayer(emp);
 			ReikaPacketHelper.sendDataPacket(DragonAPIInit.packetChannel, PacketIDs.LOGIN.ordinal(), emp, 1);
 			ReikaWorldHelper.getCurrentWorldID(ep.worldObj).sendClientPacket(emp);
+			if (!Strings.isNullOrEmpty(DragonAPIInit.DEVELOPER_NOTE)) {
+				ReikaChatHelper.sendChatToPlayer(ep, EnumChatFormatting.LIGHT_PURPLE.toString()+DragonAPIInit.instance.getModAuthorName()+" has included a message in this release.");
+				ReikaChatHelper.sendChatToPlayer(ep, String.format("%sUse '%s/showDevNote%s' to see the message.", EnumChatFormatting.LIGHT_PURPLE.toString(), EnumChatFormatting.GOLD.toString(), EnumChatFormatting.LIGHT_PURPLE.toString()));
+			}
 		}
 		MinecraftForge.EVENT_BUS.post(new PlayerEnteredDimensionEvent(ep, ep.worldObj.provider.dimensionId));
 	}

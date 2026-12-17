@@ -1,8 +1,8 @@
 /*******************************************************************************
  * @author Reika Kalseki
- * 
+ *
  * Copyright 2017
- * 
+ *
  * All rights reserved.
  * Distribution of the software in any form is only allowed with
  * explicit, prior permission from the owner.
@@ -18,6 +18,9 @@ public class EntityBlockTexFX extends EntityDiggingFX {
 
 	public EntityBlockTexFX(World world, double x, double y, double z, double vx, double vy, double vz, Block b, int meta) {
 		super(world, x, y, z, vx, vy, vz, b, meta);
+		prevPosX = x;
+		prevPosY = y;
+		prevPosZ = z;
 		motionX = vx;
 		motionY = vy;
 		motionZ = vz;

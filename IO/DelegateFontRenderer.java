@@ -30,7 +30,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 public final class DelegateFontRenderer extends FontRenderer {
 
 	private final FontRenderer fallback;
-	private final HashBiMap<String, BasicFontRenderer> renderers = HashBiMap.create();
+	private static final HashBiMap<String, BasicFontRenderer> renderers = HashBiMap.create();
 	private static int currentID = 512; //char 512; everything from here is a foreign-language char or diacritic
 	private static final int maxID = 0xFFFF;
 	private static final char keyChar = '\uFFFC';
@@ -55,7 +55,7 @@ public final class DelegateFontRenderer extends FontRenderer {
 		fallback.setBidiFlag(flag);
 	}
 
-	public String addRenderer(BasicFontRenderer f) {
+	public static String addRenderer(BasicFontRenderer f) {
 		if (currentID >= maxID) {
 			throw new MisuseException("Delegate Font Renderer has run out of IDs! All "+maxID+" IDs occupied!");
 		}
@@ -69,7 +69,7 @@ public final class DelegateFontRenderer extends FontRenderer {
 
 	@Override
 	public int drawString(String sg, int x, int y, int color, boolean shadow) {
-		FontKey f = this.getRenderer(sg);
+		FontKey f = getRenderer(sg);
 		if (f != null)
 			return f.renderer.drawString(f.text, x, y, color, shadow);
 		else
@@ -78,20 +78,21 @@ public final class DelegateFontRenderer extends FontRenderer {
 
 	@Override
 	public void drawSplitString(String sg, int x, int y, int space, int color) {
-		FontKey f = this.getRenderer(sg);
+		FontKey f = getRenderer(sg);
 		if (f != null)
 			f.renderer.drawSplitString(f.text, x, y, space, color);
 		else
 			fallback.drawSplitString(sg, x, y, space, color);
 	}
 
-	private FontKey getRenderer(String sg) {
+	public static FontKey getRenderer(String sg) {
 		if (sg != null && sg.length() > 2) {
 			int index = sg.indexOf(keyChar);
 			//ReikaJavaLibrary.pConsole(index+"/"+sg.length()+"@"+sg, index >= 0);
 			if (index >= 0 && index < sg.length()-1) {
 				String key = sg.substring(index, index+2);
 				BasicFontRenderer f = renderers.get(key);
+				//ReikaJavaLibrary.pConsole("'"+sg+"': "+keyChar+" > "+index+" > "+key+" > "+f);
 				if (f != null) {
 					return new FontKey(f, sg.substring(0, index)+sg.substring(index+2, sg.length()));
 				}
@@ -100,10 +101,10 @@ public final class DelegateFontRenderer extends FontRenderer {
 		return null;
 	}
 
-	private static class FontKey {
+	public static class FontKey {
 
-		private final BasicFontRenderer renderer;
-		private final String text;
+		public final BasicFontRenderer renderer;
+		public final String text;
 
 		private FontKey(BasicFontRenderer f, String s) {
 			renderer = f;

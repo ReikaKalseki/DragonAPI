@@ -30,6 +30,9 @@ public class EntityLiquidParticleFX extends EntityFX {
 
 	public EntityLiquidParticleFX(World world, double x, double y, double z, double vx, double vy, double vz, Fluid f) {
 		super(world, x, y, z, vx, vy, vz);
+		prevPosX = x;
+		prevPosY = y;
+		prevPosZ = z;
 		motionX = vx;
 		motionY = vy;
 		motionZ = vz;

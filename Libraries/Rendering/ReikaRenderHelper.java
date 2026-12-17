@@ -301,7 +301,7 @@ public final class ReikaRenderHelper extends DragonAPICore {
 				RenderFetcher te = (RenderFetcher)t;
 				TextureFetcher r = te.getRenderer();
 				if (r != null)
-					name = r.getImageFileName(te);
+					name = r.getTextureSubfolder()+r.getImageFileName(te);
 			}
 		}
 		if (name == null)
@@ -339,7 +339,7 @@ public final class ReikaRenderHelper extends DragonAPICore {
 				RenderFetcher te = (RenderFetcher)t;
 				TextureFetcher r = te.getRenderer();
 				if (r != null)
-					name = r.getImageFileName(te);
+					name = r.getTextureSubfolder()+r.getImageFileName(te);
 			}
 		}
 		int j = 1+rand.nextInt(2);

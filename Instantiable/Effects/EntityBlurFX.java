@@ -88,6 +88,9 @@ public class EntityBlurFX extends EntityFX implements CustomRenderFX {
 
 	public EntityBlurFX(World world, double x, double y, double z, double vx, double vy, double vz, IIcon ico) {
 		super(world, x, y, z, vx, vy, vz);
+		prevPosX = x;
+		prevPosY = y;
+		prevPosZ = z;
 		particleGravity = 0;
 		noClip = true;
 		particleMaxAge = 60;

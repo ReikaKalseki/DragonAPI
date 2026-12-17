@@ -22,6 +22,9 @@ public class EntityItemTexFX extends EntityFX {
 
 	public EntityItemTexFX(World world, double x, double y, double z, double vx, double vy, double vz, ItemStack is) {
 		super(world, x, y, z);
+		prevPosX = x;
+		prevPosY = y;
+		prevPosZ = z;
 		motionX = vx;
 		motionY = vy;
 		motionZ = vz;
