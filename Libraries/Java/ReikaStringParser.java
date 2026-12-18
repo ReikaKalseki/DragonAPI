@@ -12,12 +12,18 @@ package Reika.DragonAPI.Libraries.Java;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.apache.commons.lang3.text.WordUtils;
+
+import com.google.common.base.Strings;
+import com.google.common.net.InternetDomainName;
 
 import Reika.DragonAPI.DragonAPICore;
 
@@ -31,6 +37,7 @@ public class ReikaStringParser extends DragonAPICore {
 	private static final TreeMap<Integer, String> romanNumerals = new TreeMap();
 
 	private static final HashSet<Character> wordChars = new HashSet();
+	private static final Pattern URL_PATTERN = Pattern.compile("(?i)(?<![@a-z0-9._-])(?:https?://)?([a-z0-9-]+(?:\\.[a-z0-9-]+)+)(?::\\d{1,5})?(?:/[^\\s]*)?", Pattern.CASE_INSENSITIVE);
 
 	static {
 		romanNumerals.put(1000, "M");
@@ -545,5 +552,31 @@ public class ReikaStringParser extends DragonAPICore {
 			}
 		}
 		return true;
+	}
+
+	public static boolean containsUrl(String s) {
+		if (Strings.isNullOrEmpty(s))
+			return false;
+		Matcher matcher = URL_PATTERN.matcher(s);
+		while (matcher.find()) {
+			String candidate = matcher.group();
+			String host = matcher.group(1);
+
+			if (InternetDomainName.isValid(host)) {
+				InternetDomainName domain = InternetDomainName.from(host);
+				if (domain.hasPublicSuffix() && domain.isUnderPublicSuffix()) {
+					try {
+						String toParse = candidate.regionMatches(true, 0, "http", 0, 4) ? candidate : "http://" + candidate;
+						if (new URI(toParse).getHost() != null)
+							return true;
+					}
+					catch (Exception e) {
+						// not url
+					}
+				}
+
+			}
+		}
+		return false;
 	}
 }

@@ -22,11 +22,12 @@ import Reika.DragonAPI.APIPacketHandler.PacketIDs;
 import Reika.DragonAPI.DragonAPIInit;
 import Reika.DragonAPI.ModList;
 import Reika.DragonAPI.Auxiliary.PopupWriter;
-import Reika.DragonAPI.Auxiliary.Trackers.CommandableUpdateChecker;
+import Reika.DragonAPI.Auxiliary.Trackers.VersionComparisonSystem;
 import Reika.DragonAPI.Auxiliary.Trackers.ModLockController;
 import Reika.DragonAPI.Auxiliary.Trackers.PlayerFirstTimeTracker;
 import Reika.DragonAPI.Auxiliary.Trackers.PlayerHandler.PlayerTracker;
 import Reika.DragonAPI.Auxiliary.Trackers.VersionTransitionTracker;
+import Reika.DragonAPI.Command.DevNoteCommand;
 import Reika.DragonAPI.Libraries.ReikaPlayerAPI;
 import Reika.DragonAPI.Libraries.IO.ReikaChatHelper;
 import Reika.DragonAPI.Libraries.IO.ReikaPacketHelper;
@@ -81,7 +82,7 @@ public final class LoginHandler implements PlayerTracker {
 
 		ReikaPlayerAPI.clearHeadCache();
 		PlayerFirstTimeTracker.checkPlayer(ep);
-		CommandableUpdateChecker.instance.notifyPlayer(ep);
+		VersionComparisonSystem.instance.notifyPlayer(ep);
 		if (ep instanceof EntityPlayerMP) {
 			EntityPlayerMP emp = (EntityPlayerMP)ep;
 			ModLockController.instance.syncPlayer(emp);
@@ -92,7 +93,7 @@ public final class LoginHandler implements PlayerTracker {
 			ReikaWorldHelper.getCurrentWorldID(ep.worldObj).sendClientPacket(emp);
 			if (!Strings.isNullOrEmpty(DragonAPIInit.DEVELOPER_NOTE)) {
 				ReikaChatHelper.sendChatToPlayer(ep, EnumChatFormatting.LIGHT_PURPLE.toString()+DragonAPIInit.instance.getModAuthorName()+" has included a message in this release.");
-				ReikaChatHelper.sendChatToPlayer(ep, String.format("%sUse '%s/showDevNote%s' to see the message.", EnumChatFormatting.LIGHT_PURPLE.toString(), EnumChatFormatting.GOLD.toString(), EnumChatFormatting.LIGHT_PURPLE.toString()));
+				ReikaChatHelper.sendChatToPlayer(ep, String.format("%sPlease use '%s/%s%s' to read it.", EnumChatFormatting.LIGHT_PURPLE.toString(), EnumChatFormatting.GOLD.toString(), DevNoteCommand.COMMANDID, EnumChatFormatting.LIGHT_PURPLE.toString()));
 			}
 		}
 		MinecraftForge.EVENT_BUS.post(new PlayerEnteredDimensionEvent(ep, ep.worldObj.provider.dimensionId));

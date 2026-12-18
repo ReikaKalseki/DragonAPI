@@ -31,7 +31,7 @@ import Reika.DragonAPI.Auxiliary.ModularLogger;
 import Reika.DragonAPI.Auxiliary.PacketTypes;
 import Reika.DragonAPI.Auxiliary.PopupWriter;
 import Reika.DragonAPI.Auxiliary.PopupWriter.Warning;
-import Reika.DragonAPI.Auxiliary.Trackers.CommandableUpdateChecker;
+import Reika.DragonAPI.Auxiliary.Trackers.VersionComparisonSystem;
 import Reika.DragonAPI.Auxiliary.Trackers.ConfigMatcher;
 import Reika.DragonAPI.Auxiliary.Trackers.KeyWatcher;
 import Reika.DragonAPI.Auxiliary.Trackers.KeyWatcher.Key;
@@ -440,7 +440,7 @@ public class APIPacketHandler implements PacketHandler {
 				ReikaParticleHelper.EXPLODE.spawnAroundBlock(world, x, y, z, 1);
 				break;
 			case OLDMODS:
-				CommandableUpdateChecker.instance.onClientReceiveOldModID(sg);
+				VersionComparisonSystem.instance.onClientReceiveOldModID(sg);
 				break;
 			case LOGIN:
 				MinecraftForge.EVENT_BUS.post(new ClientLoginEvent(player, data[0] > 0));

@@ -21,14 +21,18 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.management.ServerConfigurationManager;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
+import net.minecraftforge.common.ForgeHooks;
 
 import Reika.DragonAPI.APIPacketHandler.PacketIDs;
 import Reika.DragonAPI.DragonAPICore;
 import Reika.DragonAPI.DragonAPIInit;
 import Reika.DragonAPI.Libraries.Java.ReikaJavaLibrary;
+import Reika.DragonAPI.Libraries.Java.ReikaStringParser;
 
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.relauncher.Side;
@@ -181,9 +185,12 @@ public final class ReikaChatHelper extends DragonAPICore {
 			}
 			return;
 		}
-		String[] parts = sg.split("\\n");
+		String[] parts = sg.split("\\\\n|\\R");
 		for (int i = 0; i < parts.length; i++) {
-			ChatComponentTranslation chat = new ChatComponentTranslation(parts[i]);
+			boolean url = ReikaStringParser.containsUrl(parts[i]);
+			IChatComponent chat = url ? ForgeHooks.newChatWithLinks(parts[i]) : new ChatComponentTranslation(parts[i]);
+			if (url)
+				chat.setChatStyle(new ChatStyle().setUnderlined(true));
 			ep.addChatMessage(chat);
 		}
 	}
@@ -195,7 +202,7 @@ public final class ReikaChatHelper extends DragonAPICore {
 			ServerConfigurationManager cfg = srv.getConfigurationManager();
 			if (cfg != null) {
 				for (int i = 0; i < parts.length; i++) {
-					ChatComponentTranslation chat = new ChatComponentTranslation(parts[i]);
+					IChatComponent chat = ReikaStringParser.containsUrl(parts[i]) ? ForgeHooks.newChatWithLinks(parts[i]) : new ChatComponentTranslation(parts[i]);
 					cfg.sendChatMsg(chat);
 				}
 			}

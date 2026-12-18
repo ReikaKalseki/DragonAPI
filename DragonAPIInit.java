@@ -60,8 +60,8 @@ import Reika.DragonAPI.Auxiliary.ProgressiveRecursiveBreaker;
 import Reika.DragonAPI.Auxiliary.RainTicker;
 import Reika.DragonAPI.Auxiliary.VillageTradeHandler;
 import Reika.DragonAPI.Auxiliary.Trackers.ChunkPregenerator;
-import Reika.DragonAPI.Auxiliary.Trackers.CommandableUpdateChecker;
-import Reika.DragonAPI.Auxiliary.Trackers.CommandableUpdateChecker.CheckerDisableCommand;
+import Reika.DragonAPI.Auxiliary.Trackers.VersionComparisonSystem;
+import Reika.DragonAPI.Auxiliary.Trackers.VersionComparisonSystem.CheckerDisableCommand;
 import Reika.DragonAPI.Auxiliary.Trackers.CompatibilityTracker;
 import Reika.DragonAPI.Auxiliary.Trackers.CrashNotifications;
 import Reika.DragonAPI.Auxiliary.Trackers.EnvironmentSanityChecker;
@@ -86,6 +86,7 @@ import Reika.DragonAPI.Base.ModHandlerBase.SearchVersionHandler;
 import Reika.DragonAPI.Base.ModHandlerBase.VersionHandler;
 import Reika.DragonAPI.Base.ModHandlerBase.VersionIgnore;
 import Reika.DragonAPI.Command.ClearParticlesCommand;
+import Reika.DragonAPI.Command.DevNoteCommand;
 import Reika.DragonAPI.Command.DragonClientCommand;
 import Reika.DragonAPI.Command.DragonCommandBase;
 import Reika.DragonAPI.Command.DumpTextureBufferCommand;
@@ -464,7 +465,7 @@ public class DragonAPIInit extends DragonAPIMod {
 				File f = new File(DragonAPICore.getMinecraftDirectory(), "mods/Reika/DevNoteFlags/"+this.getModVersion().toString());
 				f.getParentFile().mkdirs();
 				if (!f.exists()) {
-					PopupWriter.instance.addMessage(this.getModAuthorName()+" has included a message in this release. Use '/showDevNote' to see it.");
+					PopupWriter.instance.addMessage(this.getModAuthorName()+" has included a message in this release. Please use '/"+DevNoteCommand.COMMANDID+"' to see it.");
 					try {
 						f.createNewFile();
 					}
@@ -532,7 +533,7 @@ public class DragonAPIInit extends DragonAPIMod {
 
 		logger.log("Credit to Techjar for hosting the version file and remote asset server.");
 
-		CommandableUpdateChecker.instance.checkAll();
+		VersionComparisonSystem.instance.checkAll();
 
 		this.finishTiming();
 	}
@@ -915,7 +916,7 @@ public class DragonAPIInit extends DragonAPIMod {
 
 	@Override
 	public String getUpdateCheckURL() {
-		return CommandableUpdateChecker.reikaURL;
+		return VersionComparisonSystem.reikaURL;
 	}
 
 	@Override

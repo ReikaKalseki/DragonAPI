@@ -61,17 +61,16 @@ import Reika.DragonAPI.Libraries.IO.ReikaPacketHelper;
 import Reika.DragonAPI.Libraries.Java.ReikaJavaLibrary;
 import Reika.DragonAPI.Libraries.Java.ReikaStringParser;
 
-import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.event.FMLInterModComms;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
-public final class CommandableUpdateChecker {
+public final class VersionComparisonSystem {
 
-	public static final CommandableUpdateChecker instance = new CommandableUpdateChecker();
+	public static final VersionComparisonSystem instance = new VersionComparisonSystem();
 
-	public static final String reikaURL = "https://reikasminecraft.overminddl1.com/versions";
+	public static final String reikaURL = "https://raw.githubusercontent.com/ReikaKalseki/reikakalseki.github.io/main/minecraft/current-versions.txt";
 
 	private final HashMap<DragonAPIMod, ModVersion> latestVersions = new OneWayMap();
 	private final Collection<UpdateChecker> checkers = new OneWayList();
@@ -88,7 +87,7 @@ public final class CommandableUpdateChecker {
 
 	private final HashMap<DragonAPIMod, UpdateHash> hashes = new HashMap();
 
-	private CommandableUpdateChecker() {
+	private VersionComparisonSystem() {
 		MinecraftForge.EVENT_BUS.register(this);
 	}
 
@@ -171,7 +170,7 @@ public final class CommandableUpdateChecker {
 		}
 		if (mod.getUpdateCheckURL() == null)
 			return;
-		String url = mod.getUpdateCheckURL()+"_"+Loader.MC_VERSION.replaceAll("\\.", "-")+".txt";
+		String url = mod.getUpdateCheckURL();
 		URL file = this.getURL(url);
 		if (file == null) {
 			mod.getModLogger().logError("Could not create URL to update checker. Version will not be checked.");

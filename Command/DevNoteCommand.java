@@ -13,10 +13,12 @@ import Reika.DragonAPI.Libraries.IO.ReikaChatHelper;
 public class DevNoteCommand extends DragonCommandBase {
 
 	private static final String KEY = "<format=";
+	public static final String COMMANDID = "show-dev-note";
 
 	@Override
 	public void processCommand(ICommandSender ics, String[] args) {
 		if (!Strings.isNullOrEmpty(DragonAPIInit.DEVELOPER_NOTE)) {
+			ReikaChatHelper.clearChat(this.getCommandSenderAsPlayer(ics));
 			String s = DragonAPIInit.DEVELOPER_NOTE;
 			int idx = s.indexOf(KEY);
 			while (idx >= 0) {
@@ -33,7 +35,7 @@ public class DevNoteCommand extends DragonCommandBase {
 
 	@Override
 	public String getCommandString() {
-		return "showDevNote";
+		return COMMANDID;
 	}
 
 	@Override

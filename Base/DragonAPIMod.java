@@ -29,7 +29,7 @@ import net.minecraftforge.common.MinecraftForge;
 import Reika.DragonAPI.DragonAPICore;
 import Reika.DragonAPI.DragonAPIInit;
 import Reika.DragonAPI.DragonOptions;
-import Reika.DragonAPI.Auxiliary.Trackers.CommandableUpdateChecker;
+import Reika.DragonAPI.Auxiliary.Trackers.VersionComparisonSystem;
 import Reika.DragonAPI.Auxiliary.Trackers.ModFileVersionChecker;
 import Reika.DragonAPI.Base.DragonAPIMod.LoadProfiler.LoadPhase;
 import Reika.DragonAPI.Exception.InstallationException;
@@ -152,7 +152,7 @@ public abstract class DragonAPIMod {
 		this.checkFinalPreload(this);
 		EARLY_BUS.unregister(this);
 		ReikaRegistryHelper.setupModData(this, evt);
-		CommandableUpdateChecker.instance.registerMod(this);
+		VersionComparisonSystem.instance.registerMod(this);
 
 		fileHash = this.isSource() ? "Source" : ReikaFileReader.getHash(this.getModFile(), HashType.SHA256);
 		if (this.requireSameFilesOnClientAndServer() && DragonOptions.FILEHASH.getState())
